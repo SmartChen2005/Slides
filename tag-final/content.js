@@ -126,10 +126,15 @@ const evaluation = [
     html: `<header class="final-heading"><p>User Evaluation</p><h2>Findings &amp; Next Steps</h2></header>
       <div class="final-body">
         <div class="evaluation-results">
-          <div class="evaluation-metric final-topic">
-            <p class="evaluation-count">4/4</p>
-            <h3>completed all three lessons</h3>
-            <p>All four used techniques from the lessons in the Playground.</p>
+          <div class="evaluation-evidence">
+            <div class="evaluation-metric final-topic">
+              <p class="evaluation-count">4/4</p>
+              <div><h3>completed all three lessons</h3><p>All four used techniques from the lessons in the Playground.</p></div>
+            </div>
+            <figure class="evaluation-artwork">
+              <img src="assets/user-evaluation/participant-artwork.png" alt="Green TAG lettering with dark outlines and white highlights on a concrete wall.">
+              <figcaption>Playground artwork by one participant</figcaption>
+            </figure>
           </div>
           <div class="final-copy">
             ${topic(["Learning support", "Players found the steps easy to follow. In the short sessions, we observed progress in can movement and basic line drawing."])}

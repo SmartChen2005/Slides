@@ -347,26 +347,61 @@
 }
 
 .final-findings .final-body {
-  gap: 34px;
-  margin-top: 40px;
+  gap: 23px;
+  margin-top: 28px;
 }
 
 .evaluation-results {
-  grid-template-columns: 375px minmax(0, 1fr);
+  grid-template-columns: 429px minmax(0, 1fr);
+  gap: 38px;
 }
 
-.evaluation-metric {
-  padding-right: 36px;
+.evaluation-evidence {
+  padding-right: 28px;
   border-right: 1px solid var(--line);
 }
 
+.evaluation-metric {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+}
+
 .evaluation-metric .evaluation-count {
-  margin: 0 0 12px;
+  margin: 0;
   color: var(--accent);
-  font-size: 130px;
+  font-size: 76px;
   font-weight: 650;
   line-height: .95;
   letter-spacing: -.065em;
+  white-space: nowrap;
+}
+
+.evaluation-metric h3 {
+  font-size: 23px;
+}
+
+.evaluation-metric p {
+  margin-top: 4px;
+  font-size: 18px;
+}
+
+.evaluation-artwork {
+  margin-top: 14px;
+}
+
+.evaluation-artwork img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 222px;
+  border-radius: 12px;
+}
+
+.evaluation-artwork figcaption {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 17px;
 }
 
 .final-findings .final-body > .final-topic {

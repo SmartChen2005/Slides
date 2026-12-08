@@ -69,6 +69,9 @@ function standaloneHtml() {
       images.map(image => image.complete && image.naturalWidth > 0)
     );
     assert.deepEqual(loadedPhotos, [true, true, true, true]);
+    assert.equal(await page.locator(".evaluation-artwork img").evaluate(image =>
+      image.complete && image.naturalWidth > 0
+    ), true);
     assert.equal(await page.locator("#next").isDisabled(), true);
     await page.goBack();
     assert.equal(await page.locator("#slide-counter").textContent(), `02 / ${displayedCount}`);
@@ -150,6 +153,9 @@ function standaloneHtml() {
     await page.keyboard.press("ArrowLeft");
     assert.equal(await page.locator(".slide.active h2").innerText(), "Findings & Next Steps");
     assert.equal(await page.locator(".slide.active .evaluation-count").textContent(), "4/4");
+    assert.equal(await page.locator(".slide.active .evaluation-artwork img").evaluate(image =>
+      image.src.startsWith("data:image/png") && image.complete && image.naturalWidth > 0
+    ), true);
     await page.keyboard.press("ArrowLeft");
     assert.equal(await page.locator(".slide.active h2").innerText(), "Playtest Method");
     const embeddedPhotos = await page.locator(".slide.active img").evaluateAll(images =>
