@@ -21,11 +21,14 @@ new ResizeObserver(fitCanvas).observe(stage);fitCanvas();
 function slideFromHash(){const m=location.hash.match(/^#slide-(\d+)$/);return m?Math.max(0,Math.min(deck.length-1,+m[1]-1)):0;}
 function duration(){return deck[currentSlide]?.duration||0;}
 function updateTransport(){
-  const d=duration();transport.classList.toggle('is-static',!d);scrubber.max=String(d||1);scrubber.value=String(elapsed);scrubber.disabled=!d;
-  document.getElementById('animation-time-label').textContent=formatTime(elapsed);
+  const d=duration();
+  if(scrubber){
+    transport.classList.toggle('is-static',!d);scrubber.max=String(d||1);scrubber.value=String(elapsed);scrubber.disabled=!d;
+    document.getElementById('animation-time-label').textContent=formatTime(elapsed);
+    scrubber.setAttribute('aria-valuetext',`${elapsed.toFixed(1)} of ${d} seconds`);
+  }
   pauseButton.disabled=!d;document.getElementById('replay').disabled=!d;
   pauseButton.textContent=paused?'Play':'Pause';pauseButton.setAttribute('aria-pressed',String(paused));
-  scrubber.setAttribute('aria-valuetext',`${elapsed.toFixed(1)} of ${d} seconds`);
 }
 function renderCurrent(){GraffitiMotion.render(currentSlide,elapsed);updateTransport();}
 function settled(s){return Math.abs(s.opacity-s.target)<.002&&Math.abs(s.velocity)<.015&&Math.abs(s.y-s.yTarget)<.03&&Math.abs(s.yVelocity)<.1;}
@@ -77,7 +80,7 @@ function showSlide(index,{updateHash=true,moveFocus=false}={}){
 function seek(t){paused=true;elapsed=Math.max(0,Math.min(duration(),t));renderCurrent();}
 previousButton.addEventListener('click',()=>showSlide(currentSlide-1));nextButton.addEventListener('click',()=>showSlide(currentSlide+1));
 document.getElementById('replay').addEventListener('click',()=>{elapsed=0;renderCurrent();setPaused(false);});pauseButton.addEventListener('click',()=>setPaused(!paused));
-scrubber.addEventListener('input',()=>seek(Number(scrubber.value)));
+scrubber?.addEventListener('input',()=>seek(Number(scrubber.value)));
 async function toggleFullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{document.getElementById('announcement').textContent='Full screen is unavailable. Use your browser’s full screen command.';}}
 document.getElementById('fullscreen').addEventListener('click',toggleFullscreen);
 document.addEventListener('fullscreenchange',()=>document.getElementById('fullscreen').setAttribute('aria-label',document.fullscreenElement?'Exit fullscreen':'Enter fullscreen'));

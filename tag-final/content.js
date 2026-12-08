@@ -241,6 +241,7 @@ window.GRAFFITI_DECK = [
     title: "TAG! Final Presentation",
     theme: "dark cover-slide final-cover",
     duration: 8,
+    loop: true,
     html: `<figure class="cover-visual"><canvas id="hero-motion" width="2560" height="1440" role="img" aria-label="A spray can moves across the wall and deposits blue paint."></canvas></figure>
       <h1 class="hero-title">TAG!</h1><p class="hero-subtitle"><strong>Final Presentation</strong><span>Learn the technique and art of graffiti in VR.</span></p>`,
   },

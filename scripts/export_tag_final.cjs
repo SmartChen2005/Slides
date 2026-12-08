@@ -45,14 +45,26 @@ function standaloneHtml() {
     assert.equal(await page.title(), "TAG! Final Presentation");
     assert.equal(await page.locator(".hero-subtitle span").textContent(), "Learn the technique and art of graffiti in VR.");
     assert.equal(await page.locator("#slide-counter").textContent(), `01 / ${displayedCount}`);
+    assert.equal(await page.locator(".transport, #animation-time").count(), 0);
     assert.equal(await page.locator("#pause").textContent(), "Play");
     assert.equal(await page.evaluate(() => deckAPI.getState().elapsed), 5.65);
     await page.locator("#replay").click();
     await page.waitForFunction(() => deckAPI.getState().elapsed > .1);
     await page.locator("#pause").click();
     assert.equal(await page.evaluate(() => deckAPI.getState().paused), true);
-    await page.locator("#animation-time").fill("4");
+    await page.evaluate(() => deckAPI.seek(4));
     assert.equal(await page.evaluate(() => deckAPI.getState().elapsed), 4);
+
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.reload();
+    await page.waitForFunction(() => deckAPI.getState().elapsed > .1 && !deckAPI.getState().paused);
+    await page.evaluate(() => deckAPI.seek(7.9));
+    await page.locator("#pause").click();
+    await page.waitForFunction(() => {
+      const state = deckAPI.getState();
+      return state.currentSlide === 0 && !state.paused && state.elapsed < 1;
+    });
+    await page.emulateMedia({ reducedMotion: "reduce" });
 
     await page.locator("#next").click();
     assert.equal(new URL(page.url()).hash, "#slide-2");

@@ -3,7 +3,7 @@
 Open `index.html` or the deck at `/tag-final/`. The deck uses the TAG! concept deck's 16:9 styles, animated cover, keyboard navigation and playback controller.
 
 - Use the arrow keys or Page Up and Page Down to navigate. Home and End jump to the first and last slide.
-- On the cover, use Replay, Space or the timeline to control the animation. F toggles fullscreen.
+- The cover animation loops on its own. Use Replay or Space to control it. F toggles fullscreen.
 
 Edit the topics and image slots in `content.js`. Each slot has a `label` until an image is available. Use a deck-relative `src` and an `alt` description for each image. A slot can contain a group of related images. Screenshots keep their proportions and are framed to emphasize the relevant interface or exercise.
 
