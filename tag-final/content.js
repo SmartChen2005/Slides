@@ -5,7 +5,10 @@ const stages = [
     name: "Safety",
     title: "Getting Ready to Spray",
     layout: "safety",
-    visuals: [{ label: "First-time safety briefing" }, { label: "Gear bench" }],
+    visuals: [
+      { src: "assets/stills/safety-briefing.jpg", alt: "The first spray safety screen tells players to paint outdoors on a wall they have permission to use." },
+      { src: "assets/stills/safety-gear-bench.jpg", alt: "A respirator, goggles, and two gloves on the gear bench." },
+    ],
     topics: [
       ["Safety briefing", "Before their first session in Learn or Playground, players review wall permission, ventilation, and protective gear."],
       ["Put on the gear", "Players use their VR controllers to put on a respirator, goggles, and both gloves before they spray."],
@@ -15,7 +18,13 @@ const stages = [
     name: "Lines",
     title: "Learning Spray Control",
     layout: "lines",
-    visuals: [{ label: "Ghost can and horizontal line" }, { label: "Angle Lab comparison" }],
+    visuals: [
+      [
+        { src: "assets/stills/lines-ghost-can.jpg", alt: "A translucent spray can leads the player along a straight guide on the wall." },
+        { src: "assets/stills/lines-feedback.jpg", alt: "A blue line drips and the feedback panel asks the player to sweep steadily and release the trigger when pausing." },
+      ],
+      { label: "Angle Lab comparison" },
+    ],
     topics: [
       ["Follow the ghost can", "Players paint one horizontal line. After each attempt, they get one tip on speed, distance from the wall, or spray angle."],
       ["Angle Lab", "Speed and distance stay fixed. Players compare spray patterns with the can straight on, tilted along the stroke, or tilted across it."],
@@ -25,7 +34,10 @@ const stages = [
     name: "Shapes",
     title: "Connecting Body Movement to Line Control",
     layout: "shapes",
-    visuals: [{ label: "Triangle, square, wave, and circle practice" }],
+    visuals: [[
+      { src: "assets/stills/shapes-triangle.jpg", alt: "The ghost can demonstrates a triangular path on the practice wall." },
+      { src: "assets/stills/shapes-wave.jpg", alt: "A blue spray can follows the ghost can along a wave guide." },
+    ]],
     topics: [
       ["Corners and curves", "Players paint a triangle, square, wave, and circle. They use their arm and body to turn at corners and sweep through curves."],
       ["Pace and coverage", "As they turn, players practice keeping a steady pace and distance from the wall. TAG! checks whether paint follows the path and covers it evenly."],
@@ -35,7 +47,13 @@ const stages = [
     name: "Lettering",
     title: "From Individual Strokes to a Tag",
     layout: "lettering",
-    visuals: [{ label: "Letter demo and gold fan-cap marker" }, { label: "Make tag practice" }],
+    visuals: [
+      [
+        { src: "assets/stills/lettering-alphabet.jpg", alt: "The in-game A–Z graffiti alphabet." },
+        { src: "assets/stills/lettering-tracing.jpg", alt: "A ghost can traces a letter with a gold marker showing the fan cap angle." },
+      ],
+      { src: "assets/stills/lettering-make-tag.jpg", alt: "The Make a tag keyboard shows the composed letters T, A, and G." },
+    ],
     topics: [
       ["Watch and trace", "Players pick a letter from A–Z, watch a demo, and trace it stroke by stroke. A gold marker shows how to turn the fan cap to change stroke width."],
       ["Paint from memory", "The guide disappears for a second attempt. Players then use <strong>Make tag</strong> to combine letters into a name and practice the whole tag."],
@@ -46,7 +64,10 @@ const stages = [
     title: "Learning Through Free Creation",
     layout: "playground",
     theme: "dark",
-    visuals: [{ label: "Playground artwork and PNG framing" }],
+    visuals: [[
+      { src: "assets/stills/playground-tools.jpg", alt: "The Playground cap bench and rows of colored spray cans sit in front of a tag guide." },
+      { src: "assets/stills/playground-artwork.jpg", alt: "A freehand piece painted in red, blue, and white on the Playground wall." },
+    ]],
     topics: [
       ["Paint and save", "Players choose what to paint, pick colors, and switch between round and fan caps. They use a tag guide or paint freehand, then frame and save the piece as a PNG."],
       ["Constructionism", "Players refine their skills by making a piece of graffiti that matters to them."],
@@ -90,14 +111,7 @@ const recording = {
         ${topic(["What is recorded", "When a player selects <strong>Record</strong> in Playground Studio, the system captures where and when paint lands, its color, and the spray nozzle’s position, angle, and distance from the wall. It also logs undo and clear actions so the session can be replayed in order."])}
         ${topic(["How it is presented", "Selecting <strong>Finish</strong> turns the recording into a 3D installation players can walk around. <strong>Colored tubes</strong> represent paint paths, <strong>thin metal lines</strong> represent nozzle movement, and <strong>connecting rods</strong> show spray distance. Players can adjust how stroke speed affects tube thickness."])}
       </div>
-      <figure class="recording-figure">
-        <canvas id="recording-diagram" width="1040" height="664" role="img" aria-label="Installation schematic showing colored paint tubes, thin metal nozzle paths, and rods connecting each spray position to its paint mark."></canvas>
-        <figcaption>
-          <span class="recording-paint">Paint path</span>
-          <span class="recording-nozzle">Nozzle movement</span>
-          <span class="recording-distance">Spray distance</span>
-        </figcaption>
-      </figure>
+      ${visual({ src: "assets/stills/recording-installation.jpg", alt: "The installation shows red, white, and blue paint paths spread through time, with dark rods linking the paths to nozzle movement." })}
     </div>
     <p class="recording-time">Players can pull the <strong>TIME</strong> handle to spread the strokes out from earliest to latest, or select any part of the installation to replay the spray gesture that created it.</p>`,
 };
@@ -113,6 +127,12 @@ function visual({ label, src, alt }) {
     : `<span>${label}</span>`}</figure>`;
 }
 
+function visualGroup(slot) {
+  return Array.isArray(slot)
+    ? `<div class="final-gallery">${slot.map(visual).join("")}</div>`
+    : visual(slot);
+}
+
 function topic([heading, text]) {
   return `<div class="final-topic"><h3>${heading}</h3><p>${text}</p></div>`;
 }
@@ -120,8 +140,8 @@ function topic([heading, text]) {
 function section({ name, title, layout, theme = "", visuals, topics }, index) {
   const paired = visuals.length === 2;
   const body = paired
-    ? visuals.map((item, i) => `<div class="final-pair">${visual(item)}${topic(topics[i])}</div>`).join("")
-    : `${visual(visuals[0])}<div class="final-copy">${topics.map(topic).join("")}</div>`;
+    ? visuals.map((item, i) => `<div class="final-pair">${visualGroup(item)}${topic(topics[i])}</div>`).join("")
+    : `${visualGroup(visuals[0])}<div class="final-copy">${topics.map(topic).join("")}</div>`;
   return {
     name,
     title,
@@ -147,9 +167,7 @@ window.GRAFFITI_DECK = [
 ];
 
 window.GraffitiMotion = {
-  init() {
-    window.drawRecordingDiagram(document.getElementById("recording-diagram"));
-  },
+  init() {},
   render(index, time) {
     if (index === 0) window.GraffitiCover.render(time);
   },

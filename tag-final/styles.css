@@ -61,6 +61,16 @@
   object-fit: contain;
 }
 
+.final-gallery {
+  display: grid;
+  gap: 12px;
+}
+
+:is(.final-safety, .final-lines, .final-shapes, .final-lettering, .final-playground) .final-visual img {
+  object-fit: cover;
+  object-position: center bottom;
+}
+
 .final-paired .final-topic {
   margin-top: 24px;
 }
@@ -101,7 +111,7 @@
 }
 
 .final-lines .final-pair:first-child .final-visual {
-  height: 310px;
+  height: 148px;
 }
 
 .final-lines .final-pair:last-child .final-visual {
@@ -119,9 +129,14 @@
   display: contents;
 }
 
-.final-shapes .final-visual {
+.final-shapes .final-gallery {
   grid-area: 1 / 2;
-  height: 351px;
+  width: 476px;
+  justify-self: center;
+}
+
+.final-shapes .final-visual {
+  height: 208px;
 }
 
 .final-shapes .final-copy .final-topic {
@@ -152,6 +167,15 @@
   grid-template-columns: 1fr 1fr;
   align-items: center;
   gap: 66px;
+}
+
+.final-lettering .final-pair:first-child {
+  grid-template-columns: 548px minmax(0, 1fr);
+  gap: 54px;
+}
+
+.final-lettering .final-gallery {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .final-lettering .final-visual {
@@ -189,10 +213,16 @@
   margin-top: 0;
 }
 
-.final-playground .final-visual {
+.final-playground .final-gallery {
   grid-area: 1 / 2;
-  height: auto;
-  aspect-ratio: 16 / 9;
+}
+
+.final-playground .final-visual {
+  height: 200px;
+}
+
+.final-playground .final-visual:last-child img {
+  object-position: center 46%;
 }
 
 .final-playground .final-copy {
@@ -273,52 +303,9 @@
   line-height: 1.35;
 }
 
-.recording-figure {
-  overflow: hidden;
-  border-radius: 16px;
-  background: #121318;
-}
-
-.recording-figure :is(canvas, img) {
-  display: block;
-  width: 100%;
+.final-recording .final-visual {
   height: auto;
-}
-
-.recording-figure figcaption {
-  display: flex;
-  justify-content: space-evenly;
-  gap: 10px;
-  padding: 6px 14px 20px;
-  color: var(--muted);
-  font-size: 16px;
-}
-
-.recording-figure figcaption span {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.recording-figure figcaption span::before {
-  width: 19px;
-  height: 2px;
-  border-radius: 3px;
-  background: var(--swatch);
-  content: "";
-}
-
-.recording-figure .recording-paint::before {
-  height: 5px;
-  background: linear-gradient(90deg, #4ba7ff, #a789ff, #f779b5);
-}
-
-.recording-nozzle {
-  --swatch: #c8cedb;
-}
-
-.recording-distance {
-  --swatch: #626a7b;
+  aspect-ratio: 16 / 9;
 }
 
 .recording-time {
