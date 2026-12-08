@@ -18,13 +18,10 @@ const stages = [
     name: "Lines",
     title: "Learning Spray Control",
     layout: "lines",
-    visuals: [
-      [
-        { src: "assets/stills/lines-ghost-can.jpg", alt: "A translucent spray can leads the player along a straight guide on the wall." },
-        { src: "assets/stills/lines-feedback.jpg", alt: "A blue line drips and the feedback panel asks the player to sweep steadily and release the trigger when pausing." },
-      ],
-      { label: "Angle Lab comparison" },
-    ],
+    visuals: [[
+      { src: "assets/stills/lines-ghost-can.jpg", alt: "A translucent spray can leads the player along a straight guide on the wall." },
+      { src: "assets/stills/lines-feedback.jpg", alt: "A blue line drips and the feedback panel asks the player to sweep steadily and release the trigger when pausing." },
+    ]],
     topics: [
       ["Follow the ghost can", "Players paint one horizontal line. After each attempt, they get one tip on speed, distance from the wall, or spray angle."],
       ["Angle Lab", "Speed and distance stay fixed. Players compare spray patterns with the can straight on, tilted along the stroke, or tilted across it."],
@@ -79,7 +76,7 @@ const environment = {
   name: "Environment Design",
   title: "A Space for Focused Practice",
   layout: "environment",
-  visuals: [{ label: "Practice gallery and cross-shaped roof opening" }],
+  visuals: [{ src: "assets/stills/environment-gallery.png", alt: "The concrete practice gallery has a cross-shaped skylight that casts a matching patch of daylight on the floor." }],
   topics: [
     ["Concrete and daylight", "Inspired by Tadao Ando, the practice gallery uses exposed concrete and simple forms. Daylight enters through a cross-shaped opening in the roof."],
     ["Room to practice", "The open floor and uncluttered walls keep attention on the demo, the movement of the can, and the paint appearing on the wall."],

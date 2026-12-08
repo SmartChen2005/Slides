@@ -110,12 +110,8 @@
   align-items: center;
 }
 
-.final-lines .final-pair:first-child .final-visual {
-  height: 148px;
-}
-
-.final-lines .final-pair:last-child .final-visual {
-  height: 212px;
+.final-lines .final-visual {
+  height: 200px;
 }
 
 .final-shapes .final-body {
@@ -218,7 +214,7 @@
 }
 
 .final-playground .final-visual {
-  height: 200px;
+  height: 246px;
 }
 
 .final-playground .final-visual:last-child img {
