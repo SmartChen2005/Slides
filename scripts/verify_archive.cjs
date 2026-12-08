@@ -102,7 +102,7 @@ const server = http.createServer((request, response) => {
     await page.goto(base);
     await page.locator('.stack-link[href="./tag-final/"]').click();
     await page.waitForURL('**/tag-final/');
-    assert.equal(await page.locator('.slide').count(), 11);
+    assert.equal(await page.locator('.slide').count(), 12);
     await page.keyboard.press('ArrowRight');
     assert.equal(await page.locator('.slide.active h2').innerText(), 'Getting Ready to Spray');
     // Missing archive payload retains a usable recovery control.

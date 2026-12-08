@@ -120,6 +120,32 @@ const evaluation = [
       </div>`,
   },
   {
+    name: "What We Asked Players",
+    title: "What We Asked Players",
+    theme: "final-slide final-evaluation final-interview",
+    html: `<header class="final-heading"><p>User Evaluation</p><h2>What We Asked Players</h2></header>
+      <div class="final-body">
+        <p class="evaluation-interview-note">Post-playtest discussion, paraphrased</p>
+        <div class="evaluation-columns">
+          <section class="final-topic">
+            <h3>Spray experience</h3>
+            <ul>
+              <li>How did the spray feel as you moved the controller? What felt natural or awkward?</li>
+              <li><span>Follow-up for the participant with graffiti experience</span>How did holding and spraying with the controller compare with using a real can?</li>
+            </ul>
+          </section>
+          <section class="final-topic">
+            <h3>Learning and controls</h3>
+            <ul>
+              <li>What was easy or difficult about following the lessons and moving between them?</li>
+              <li>How did your control of the spray change as you practiced drawing lines?</li>
+              <li>What, if anything, did you use from the lessons when you painted in the Playground?</li>
+            </ul>
+          </section>
+        </div>
+      </div>`,
+  },
+  {
     name: "Findings & Next Steps",
     title: "Findings & Next Steps",
     theme: "final-slide final-evaluation final-findings",

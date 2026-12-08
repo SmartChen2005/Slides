@@ -62,7 +62,7 @@ function standaloneHtml() {
     assert.equal(await page.locator(".slide.active h2").innerText(), "Every Artwork Remembers");
     const evaluationSlides = page.locator(".final-evaluation");
     assert.deepEqual(await evaluationSlides.locator("h2").allTextContents(), [
-      "Research Question", "Playtest Method", "Findings & Next Steps",
+      "Research Question", "Playtest Method", "What We Asked Players", "Findings & Next Steps",
     ]);
     const evaluationSlide = page.locator(".final-playtest");
     const loadedPhotos = await evaluationSlide.locator("img").evaluateAll(images =>
@@ -156,6 +156,9 @@ function standaloneHtml() {
     assert.equal(await page.locator(".slide.active .evaluation-artwork img").evaluate(image =>
       image.src.startsWith("data:image/png") && image.complete && image.naturalWidth > 0
     ), true);
+    await page.keyboard.press("ArrowLeft");
+    assert.equal(await page.locator(".slide.active h2").innerText(), "What We Asked Players");
+    assert.equal(await page.locator(".slide.active li").count(), 5);
     await page.keyboard.press("ArrowLeft");
     assert.equal(await page.locator(".slide.active h2").innerText(), "Playtest Method");
     const embeddedPhotos = await page.locator(".slide.active img").evaluateAll(images =>
