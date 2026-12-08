@@ -152,7 +152,9 @@ function standaloneHtml() {
     assert.equal(await page.locator(".slide.active h2").innerText(), "Every Artwork Remembers");
     await page.keyboard.press("ArrowLeft");
     const videoFrame = page.locator(".slide.active .final-video-frame");
-    assert.equal(await videoFrame.textContent(), "YouTube video placeholder");
+    assert.equal(await videoFrame.getByRole("link", { name: "Watch the TAG! demo on YouTube" })
+      .getAttribute("href"), "https://youtu.be/5jVf7gn8JEk");
+    assert.equal(await videoFrame.locator("iframe").count(), 0);
     assert.equal(await videoFrame.evaluate(frame => {
       const bounds = frame.getBoundingClientRect();
       const slide = frame.parentElement.getBoundingClientRect();

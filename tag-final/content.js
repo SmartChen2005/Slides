@@ -173,10 +173,15 @@ const evaluation = [
 ];
 
 const video = {
-  name: "Video",
-  title: "Video",
+  name: "TAG! Demo Video",
+  title: "TAG! Demo Video",
   theme: "dark final-video",
-  html: `<div class="final-video-frame"><p>YouTube video placeholder</p></div>`,
+  html: `<div class="final-video-frame">
+    <a href="https://youtu.be/5jVf7gn8JEk" target="_blank" rel="noopener">Watch the TAG! demo on YouTube</a>
+    <template><iframe src="https://www.youtube-nocookie.com/embed/5jVf7gn8JEk"
+      title="TAG! demo video" referrerpolicy="strict-origin-when-cross-origin"
+      allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></template>
+  </div>`,
 };
 
 const recording = {
@@ -246,7 +251,16 @@ window.GRAFFITI_DECK = [
 ];
 
 window.GraffitiMotion = {
-  init() {},
+  init() {
+    if (location.protocol !== "https:" && location.protocol !== "http:") return;
+    const slide = document.querySelector(".final-video");
+    const frame = slide.querySelector(".final-video-frame");
+    const player = frame.querySelector("template").content.firstElementChild;
+    new MutationObserver(() => {
+      if (slide.inert) frame.querySelector("iframe")?.remove();
+      else if (!frame.querySelector("iframe")) frame.append(player.cloneNode(true));
+    }).observe(slide, { attributeFilter: ["inert"] });
+  },
   render(index, time) {
     if (index === 0) window.GraffitiCover.render(time);
   },

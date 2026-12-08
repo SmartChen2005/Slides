@@ -105,6 +105,18 @@ const server = http.createServer((request, response) => {
     assert.equal(await page.locator('.slide').count(), 13);
     await page.keyboard.press('ArrowRight');
     assert.equal(await page.locator('.slide.active h2').innerText(), 'Getting Ready to Spray');
+    const videoEmbed = "https://www.youtube-nocookie.com/embed/5jVf7gn8JEk";
+    await page.route(videoEmbed, route => route.fulfill({ contentType: "text/html", body: "<title>Demo player</title>" }));
+    assert.equal(await page.locator(".final-video iframe").count(), 0);
+    await page.keyboard.press("End");
+    await page.keyboard.press("ArrowLeft");
+    const player = page.locator(".slide.active iframe[title='TAG! demo video']");
+    await player.waitFor({ state: "attached" });
+    assert.equal(await player.getAttribute("src"), videoEmbed);
+    await page.locator("#next").click();
+    await player.waitFor({ state: "detached" });
+    assert.equal(await page.locator(".final-video iframe").count(), 0);
+    await page.unroute(videoEmbed);
     // Missing archive payload retains a usable recovery control.
     await page.route("**/archive-data.js", route => route.fulfill({ contentType: "text/javascript", body: "" }));
     await page.goto(base);
