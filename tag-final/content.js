@@ -172,6 +172,13 @@ const evaluation = [
   },
 ];
 
+const video = {
+  name: "Video",
+  title: "Video",
+  theme: "dark final-video",
+  html: `<div class="final-video-frame"><p>YouTube video placeholder</p></div>`,
+};
+
 const recording = {
   name: "Every Artwork Remembers",
   title: "Every Artwork Remembers",
@@ -234,6 +241,7 @@ window.GRAFFITI_DECK = [
   },
   ...[...stages, environment].map(section),
   ...evaluation,
+  video,
   recording,
 ];
 

@@ -151,6 +151,15 @@ function standaloneHtml() {
     await page.keyboard.press("End");
     assert.equal(await page.locator(".slide.active h2").innerText(), "Every Artwork Remembers");
     await page.keyboard.press("ArrowLeft");
+    const videoFrame = page.locator(".slide.active .final-video-frame");
+    assert.equal(await videoFrame.textContent(), "YouTube video placeholder");
+    assert.equal(await videoFrame.evaluate(frame => {
+      const bounds = frame.getBoundingClientRect();
+      const slide = frame.parentElement.getBoundingClientRect();
+      return bounds.x === slide.x && bounds.y === slide.y &&
+        bounds.width === slide.width && bounds.height === slide.height;
+    }), true);
+    await page.keyboard.press("ArrowLeft");
     assert.equal(await page.locator(".slide.active h2").innerText(), "Findings & Next Steps");
     assert.equal(await page.locator(".slide.active .evaluation-count").textContent(), "4/4");
     assert.equal(await page.locator(".slide.active .evaluation-artwork img").evaluate(image =>
