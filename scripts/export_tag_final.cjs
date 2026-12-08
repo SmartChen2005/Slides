@@ -60,8 +60,11 @@ function standaloneHtml() {
     assert.match(await page.locator(".slide.active [aria-current=step]").textContent(), /^01Safety/);
     await page.keyboard.press("End");
     assert.equal(await page.locator(".slide.active h2").innerText(), "Every Artwork Remembers");
-    const evaluationSlide = page.locator(`#slide-${slideCount - 1}`);
-    assert.equal(await evaluationSlide.locator("h2").textContent(), "User Evaluation");
+    const evaluationSlides = page.locator(".final-evaluation");
+    assert.deepEqual(await evaluationSlides.locator("h2").allTextContents(), [
+      "Research Question", "Playtest Method", "Findings & Next Steps",
+    ]);
+    const evaluationSlide = page.locator(".final-playtest");
     const loadedPhotos = await evaluationSlide.locator("img").evaluateAll(images =>
       images.map(image => image.complete && image.naturalWidth > 0)
     );
@@ -145,11 +148,16 @@ function standaloneHtml() {
     await page.keyboard.press("End");
     assert.equal(await page.locator(".slide.active h2").innerText(), "Every Artwork Remembers");
     await page.keyboard.press("ArrowLeft");
-    assert.equal(await page.locator(".slide.active h2").innerText(), "User Evaluation");
+    assert.equal(await page.locator(".slide.active h2").innerText(), "Findings & Next Steps");
+    assert.equal(await page.locator(".slide.active .evaluation-count").textContent(), "4/4");
+    await page.keyboard.press("ArrowLeft");
+    assert.equal(await page.locator(".slide.active h2").innerText(), "Playtest Method");
     const embeddedPhotos = await page.locator(".slide.active img").evaluateAll(images =>
       images.map(image => image.src.startsWith("data:image/jpeg") && image.complete && image.naturalWidth > 0)
     );
     assert.deepEqual(embeddedPhotos, [true, true, true, true]);
+    await page.keyboard.press("ArrowLeft");
+    assert.equal(await page.locator(".slide.active h2").innerText(), "Research Question");
     assert.deepEqual(errors, []);
     console.log(`Verified ${slideCount} slides, playback, keyboard and fullscreen controls, history, mobile layout, and offline navigation. Exported PDF and archive thumbnails.`);
   } finally {

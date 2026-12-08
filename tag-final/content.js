@@ -90,13 +90,56 @@ const playtestPhotos = [
   { src: "assets/user-evaluation/playtest-04.jpg", alt: "A close side view of a participant wearing a VR headset and holding two controllers." },
 ];
 
-const evaluation = {
-  name: "User Evaluation",
-  title: "User Evaluation",
-  theme: "final-slide final-evaluation",
-  html: `<header class="final-heading"><h2>User Evaluation</h2></header>
-    <div class="final-body">${playtestPhotos.map(visual).join("")}</div>`,
-};
+const evaluation = [
+  {
+    name: "Research Question",
+    title: "Research Question",
+    theme: "final-slide final-evaluation final-research",
+    html: `<header class="final-heading"><p>User Evaluation</p><h2>Research Question</h2></header>
+      <div class="final-body">
+        <p class="evaluation-question">Can VR recreate the feel of spray-can graffiti and help beginners learn basic techniques?</p>
+        <div class="evaluation-columns">
+          ${topic(["Spray experience", "How does the virtual spray feel, and how does using the controller compare with using a real can?"])}
+          ${topic(["Learning support", "Can players complete the guided lessons and apply what they practiced in free creation?"])}
+        </div>
+      </div>`,
+  },
+  {
+    name: "Playtest Method",
+    title: "Playtest Method",
+    theme: "final-slide final-evaluation final-playtest",
+    html: `<header class="final-heading"><p>User Evaluation</p><h2>Playtest Method</h2></header>
+      <div class="final-body">
+        <p class="evaluation-sample"><strong>4 participants</strong><span>3 had never done graffiti. 1 had beginner-level experience.</span></p>
+        <ol class="evaluation-steps" aria-label="Playtest sequence"><li>Lines</li><li>Shapes</li><li>Letters</li><li>Playground</li></ol>
+        <div class="evaluation-photos">${playtestPhotos.map(visual).join("")}</div>
+        <div class="evaluation-columns">
+          ${topic(["Technical observations", "We observed task completion, can movement, and line drawing. Players could repeat lessons. Facilitator help was limited to occasional interface button reminders."])}
+          ${topic(["Verbal feedback", "After free creation in the Playground, players described how the spray felt and how clearly the lessons guided them."])}
+        </div>
+      </div>`,
+  },
+  {
+    name: "Findings & Next Steps",
+    title: "Findings & Next Steps",
+    theme: "final-slide final-evaluation final-findings",
+    html: `<header class="final-heading"><p>User Evaluation</p><h2>Findings &amp; Next Steps</h2></header>
+      <div class="final-body">
+        <div class="evaluation-results">
+          <div class="evaluation-metric final-topic">
+            <p class="evaluation-count">4/4</p>
+            <h3>completed all three lessons</h3>
+            <p>All four used techniques from the lessons in the Playground.</p>
+          </div>
+          <div class="final-copy">
+            ${topic(["Learning support", "Players found the steps easy to follow. In the short sessions, we observed progress in can movement and basic line drawing."])}
+            ${topic(["Spray experience", "Players generally found the spray feel convincing. The participant with prior experience described a different grip and noted that pressing a nozzle with the thumb felt different from pulling a trigger. The controller lacked the feel of varying nozzle pressure."])}
+          </div>
+        </div>
+        ${topic(["Design priorities", "Keep the option to repeat lessons. Show the relevant controller button at each interface step. Explore ways to better convey the spray-can grip and nozzle press."])}
+      </div>`,
+  },
+];
 
 const recording = {
   name: "Every Artwork Remembers",
@@ -159,7 +202,7 @@ window.GRAFFITI_DECK = [
       <h1 class="hero-title">TAG!</h1><p class="hero-subtitle"><strong>Final Presentation</strong><span>Learn the technique and art of graffiti in VR.</span></p>`,
   },
   ...[...stages, environment].map(section),
-  evaluation,
+  ...evaluation,
   recording,
 ];
 

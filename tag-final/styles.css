@@ -258,19 +258,120 @@
   font-size: 62px;
 }
 
-.final-evaluation .final-body {
+.evaluation-columns,
+.evaluation-results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 52px;
+}
+
+.evaluation-columns > .final-topic {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.final-research .final-body {
+  gap: 58px;
+  margin-top: 60px;
+}
+
+.evaluation-question {
+  max-width: 1050px;
+  font-size: 56px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -.042em;
+  text-wrap: balance;
+}
+
+.final-playtest .final-body {
+  gap: 15px;
+  margin-top: 15px;
+}
+
+.evaluation-sample {
+  display: flex;
+  align-items: baseline;
+  gap: 15px;
+  color: var(--muted);
+  font-size: 20px;
+}
+
+.evaluation-sample strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.evaluation-photos {
+  display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
-  margin-top: 36px;
 }
 
-.final-evaluation .final-visual {
-  height: 490px;
+.evaluation-photos .final-visual {
+  height: 265px;
 }
 
-.final-evaluation .final-visual img {
+.evaluation-photos img {
   object-fit: cover;
   object-position: 54% center;
+}
+
+.evaluation-steps {
+  display: flex;
+  gap: 19px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.evaluation-steps li + li {
+  padding-left: 19px;
+  border-left: 1px solid var(--line);
+}
+
+.final-playtest .evaluation-columns .final-topic {
+  padding-top: 12px;
+}
+
+.final-playtest .final-topic h3 {
+  font-size: 23px;
+}
+
+.final-playtest .final-topic p {
+  margin-top: 5px;
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+.final-findings .final-body {
+  gap: 34px;
+  margin-top: 40px;
+}
+
+.evaluation-results {
+  grid-template-columns: 375px minmax(0, 1fr);
+}
+
+.evaluation-metric {
+  padding-right: 36px;
+  border-right: 1px solid var(--line);
+}
+
+.evaluation-metric .evaluation-count {
+  margin: 0 0 12px;
+  color: var(--accent);
+  font-size: 130px;
+  font-weight: 650;
+  line-height: .95;
+  letter-spacing: -.065em;
+}
+
+.final-findings .final-body > .final-topic {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
 }
 
 .final-recording .final-heading {
