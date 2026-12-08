@@ -42,6 +42,7 @@ function standaloneHtml() {
     await page.goto(source);
     assert.equal(await page.locator(".slide").count(), slideCount);
     assert.equal(await page.title(), "TAG! Final Presentation");
+    assert.equal(await page.locator(".hero-subtitle span").textContent(), "Learn the technique and art of graffiti in VR.");
     assert.equal(await page.locator("#slide-counter").textContent(), "01 / 07");
     assert.equal(await page.locator("#pause").textContent(), "Play");
     assert.equal(await page.evaluate(() => deckAPI.getState().elapsed), 5.65);
@@ -87,6 +88,15 @@ function standaloneHtml() {
         return body && body.bottom > (rail?.top ?? slide.getBoundingClientRect().bottom);
       });
       assert.ok(!clipped, `Slide ${i + 1} overlaps the progression row`);
+      const headingOverlap = await page.locator(".slide.active").evaluate(slide => {
+        const heading = slide.querySelector(".final-heading")?.getBoundingClientRect();
+        return heading && [...slide.querySelectorAll(".final-topic, .final-visual")].some(node => {
+          const box = node.getBoundingClientRect();
+          return box.top < heading.bottom && box.bottom > heading.top &&
+            box.left < heading.right && box.right > heading.left;
+        });
+      });
+      assert.ok(!headingOverlap, `Slide ${i + 1} heading overlaps its content`);
       const filename = String(i + 1).padStart(2, "0");
       await page.locator(".stage").screenshot({ path: path.join(artifacts, `slide-${filename}.png`) });
       if (i < 3) {
