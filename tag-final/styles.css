@@ -224,6 +224,29 @@
   margin-top: 0;
 }
 
+.final-evaluation .final-heading {
+  text-align: left;
+}
+
+.final-evaluation h2 {
+  font-size: 62px;
+}
+
+.final-evaluation .final-body {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 36px;
+}
+
+.final-evaluation .final-visual {
+  height: 490px;
+}
+
+.final-evaluation .final-visual img {
+  object-fit: cover;
+  object-position: 54% center;
+}
+
 .final-recording .final-heading {
   text-align: left;
 }

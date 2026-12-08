@@ -60,7 +60,12 @@ function standaloneHtml() {
     assert.match(await page.locator(".slide.active [aria-current=step]").textContent(), /^01Safety/);
     await page.keyboard.press("End");
     assert.equal(await page.locator(".slide.active h2").innerText(), "Every Artwork Remembers");
-    assert.equal(await page.locator(`#slide-${slideCount - 1} h2`).textContent(), "A Space for Focused Practice");
+    const evaluationSlide = page.locator(`#slide-${slideCount - 1}`);
+    assert.equal(await evaluationSlide.locator("h2").textContent(), "User Evaluation");
+    const loadedPhotos = await evaluationSlide.locator("img").evaluateAll(images =>
+      images.map(image => image.complete && image.naturalWidth > 0)
+    );
+    assert.deepEqual(loadedPhotos, [true, true, true, true]);
     assert.equal(await page.locator("#next").isDisabled(), true);
     await page.goBack();
     assert.equal(await page.locator("#slide-counter").textContent(), `02 / ${displayedCount}`);
@@ -139,6 +144,12 @@ function standaloneHtml() {
     assert.equal(await page.locator(".slide.active h2").innerText(), "Getting Ready to Spray");
     await page.keyboard.press("End");
     assert.equal(await page.locator(".slide.active h2").innerText(), "Every Artwork Remembers");
+    await page.keyboard.press("ArrowLeft");
+    assert.equal(await page.locator(".slide.active h2").innerText(), "User Evaluation");
+    const embeddedPhotos = await page.locator(".slide.active img").evaluateAll(images =>
+      images.map(image => image.src.startsWith("data:image/jpeg") && image.complete && image.naturalWidth > 0)
+    );
+    assert.deepEqual(embeddedPhotos, [true, true, true, true]);
     assert.deepEqual(errors, []);
     console.log(`Verified ${slideCount} slides, playback, keyboard and fullscreen controls, history, mobile layout, and offline navigation. Exported PDF and archive thumbnails.`);
   } finally {

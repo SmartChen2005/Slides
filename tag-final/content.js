@@ -65,6 +65,21 @@ const environment = {
   ],
 };
 
+const playtestPhotos = [
+  { src: "assets/user-evaluation/playtest-01.jpg", alt: "A participant in a VR headset holds one controller out in front and the other near their waist." },
+  { src: "assets/user-evaluation/playtest-02.jpg", alt: "A side view of a participant using a VR headset with one arm extended." },
+  { src: "assets/user-evaluation/playtest-03.jpg", alt: "A participant in a VR headset raises one controller above eye level." },
+  { src: "assets/user-evaluation/playtest-04.jpg", alt: "A close side view of a participant wearing a VR headset and holding two controllers." },
+];
+
+const evaluation = {
+  name: "User Evaluation",
+  title: "User Evaluation",
+  theme: "final-slide final-evaluation",
+  html: `<header class="final-heading"><h2>User Evaluation</h2></header>
+    <div class="final-body">${playtestPhotos.map(visual).join("")}</div>`,
+};
+
 const recording = {
   name: "Every Artwork Remembers",
   title: "Every Artwork Remembers",
@@ -127,6 +142,7 @@ window.GRAFFITI_DECK = [
       <h1 class="hero-title">TAG!</h1><p class="hero-subtitle"><strong>Final Presentation</strong><span>Learn the technique and art of graffiti in VR.</span></p>`,
   },
   ...[...stages, environment].map(section),
+  evaluation,
   recording,
 ];
 
