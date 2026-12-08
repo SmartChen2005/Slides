@@ -245,6 +245,7 @@ window.GRAFFITI_DECK = [
     html: `<figure class="cover-visual"><canvas id="hero-motion" width="2560" height="1440" role="img" aria-label="A spray can moves across the wall and deposits blue paint."></canvas></figure>
       <h1 class="hero-title">TAG!</h1><p class="hero-subtitle"><strong>Final Presentation</strong><span>Learn the technique and art of graffiti in VR.</span></p>`,
   },
+  video,
   ...[...stages, environment].map(section),
   ...evaluation,
   video,
@@ -254,13 +255,14 @@ window.GRAFFITI_DECK = [
 window.GraffitiMotion = {
   init() {
     if (location.protocol !== "https:" && location.protocol !== "http:") return;
-    const slide = document.querySelector(".final-video");
-    const frame = slide.querySelector(".final-video-frame");
-    const player = frame.querySelector("template").content.firstElementChild;
-    new MutationObserver(() => {
-      if (slide.inert) frame.querySelector("iframe")?.remove();
-      else if (!frame.querySelector("iframe")) frame.append(player.cloneNode(true));
-    }).observe(slide, { attributeFilter: ["inert"] });
+    document.querySelectorAll(".final-video").forEach(slide => {
+      const frame = slide.querySelector(".final-video-frame");
+      const player = frame.querySelector("template").content.firstElementChild;
+      new MutationObserver(() => {
+        if (slide.inert) frame.querySelector("iframe")?.remove();
+        else if (!frame.querySelector("iframe")) frame.append(player.cloneNode(true));
+      }).observe(slide, { attributeFilter: ["inert"] });
+    });
   },
   render(index, time) {
     if (index === 0) window.GraffitiCover.render(time);

@@ -102,20 +102,21 @@ const server = http.createServer((request, response) => {
     await page.goto(base);
     await page.locator('.stack-link[href="./tag-final/"]').click();
     await page.waitForURL('**/tag-final/');
-    assert.equal(await page.locator('.slide').count(), 13);
-    await page.keyboard.press('ArrowRight');
-    assert.equal(await page.locator('.slide.active h2').innerText(), 'Getting Ready to Spray');
+    assert.equal(await page.locator('.slide').count(), 14);
     const videoEmbed = "https://www.youtube-nocookie.com/embed/5jVf7gn8JEk";
     await page.route(videoEmbed, route => route.fulfill({ contentType: "text/html", body: "<title>Demo player</title>" }));
     assert.equal(await page.locator(".final-video iframe").count(), 0);
-    await page.keyboard.press("End");
-    await page.keyboard.press("ArrowLeft");
-    const player = page.locator(".slide.active iframe[title='TAG! demo video']");
-    await player.waitFor({ state: "attached" });
-    assert.equal(await player.getAttribute("src"), videoEmbed);
-    await page.locator("#next").click();
-    await player.waitFor({ state: "detached" });
-    assert.equal(await page.locator(".final-video iframe").count(), 0);
+    for (const slide of ["slide-2", "slide-13"]) {
+      await page.evaluate(id => { window.location.hash = id; }, slide);
+      const player = page.locator(`#${slide}.active iframe[title='TAG! demo video']`);
+      await player.waitFor({ state: "attached" });
+      assert.equal(await player.getAttribute("src"), videoEmbed);
+      assert.equal(await page.locator(".final-video iframe").count(), 1);
+      await page.locator("#next").click();
+      await player.waitFor({ state: "detached" });
+      assert.equal(await page.locator(".final-video iframe").count(), 0);
+    }
+    assert.equal(await page.locator('.slide.active h2').innerText(), 'Every Artwork Remembers');
     await page.unroute(videoEmbed);
     // Missing archive payload retains a usable recovery control.
     await page.route("**/archive-data.js", route => route.fulfill({ contentType: "text/javascript", body: "" }));

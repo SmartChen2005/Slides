@@ -69,6 +69,8 @@ function standaloneHtml() {
     await page.locator("#next").click();
     assert.equal(new URL(page.url()).hash, "#slide-2");
     assert.equal(await page.locator("#replay").isDisabled(), true);
+    assert.equal(await page.locator(".slide.active.final-video").count(), 1);
+    await page.locator("#next").click();
     assert.match(await page.locator(".slide.active [aria-current=step]").textContent(), /^01Safety/);
     await page.keyboard.press("End");
     assert.equal(await page.locator(".slide.active h2").innerText(), "Every Artwork Remembers");
@@ -86,7 +88,7 @@ function standaloneHtml() {
     ), true);
     assert.equal(await page.locator("#next").isDisabled(), true);
     await page.goBack();
-    assert.equal(await page.locator("#slide-counter").textContent(), `02 / ${displayedCount}`);
+    assert.equal(await page.locator("#slide-counter").textContent(), `03 / ${displayedCount}`);
     await page.keyboard.press("Home");
     assert.equal(await page.locator("#previous").isDisabled(), true);
     await page.keyboard.press("f");
@@ -95,7 +97,7 @@ function standaloneHtml() {
     await page.waitForFunction(() => !document.fullscreenElement);
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(`${source}#slide-6`);
+    await page.goto(`${source}#slide-7`);
     assert.equal(await page.locator(".slide.active h2").innerText(), "Learning Through Free Creation");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
 
@@ -158,6 +160,8 @@ function standaloneHtml() {
     });
     await page.goto(pathToFileURL(offline).href);
     assert.equal(await page.locator(".slide").count(), slideCount);
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await page.locator(".slide.active.final-video a").getAttribute("href"), "https://youtu.be/5jVf7gn8JEk");
     await page.keyboard.press("ArrowRight");
     assert.equal(await page.locator(".slide.active h2").innerText(), "Getting Ready to Spray");
     await page.keyboard.press("End");
