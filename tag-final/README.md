@@ -1,6 +1,6 @@
 # TAG! Final Presentation
 
-Open `index.html` or the deck at `/tag-final/`. The seven slides use the TAG! concept deck's 16:9 styles, animated cover, keyboard navigation and playback controller.
+Open `index.html` or the deck at `/tag-final/`. The eight slides use the TAG! concept deck's 16:9 styles, animated cover, keyboard navigation and playback controller.
 
 - Use the arrow keys or Page Up and Page Down to navigate. Home and End jump to the first and last slide.
 - On the cover, use Replay, Space or the timeline to control the animation. F toggles fullscreen.

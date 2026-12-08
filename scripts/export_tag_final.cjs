@@ -39,11 +39,12 @@ function standaloneHtml() {
     page.on("pageerror", error => errors.push(error.message));
     page.on("requestfailed", request => errors.push(request.url()));
     const { slideCount } = JSON.parse(read("deck.json"));
+    const displayedCount = String(slideCount).padStart(2, "0");
     await page.goto(source);
     assert.equal(await page.locator(".slide").count(), slideCount);
     assert.equal(await page.title(), "TAG! Final Presentation");
     assert.equal(await page.locator(".hero-subtitle span").textContent(), "Learn the technique and art of graffiti in VR.");
-    assert.equal(await page.locator("#slide-counter").textContent(), "01 / 07");
+    assert.equal(await page.locator("#slide-counter").textContent(), `01 / ${displayedCount}`);
     assert.equal(await page.locator("#pause").textContent(), "Play");
     assert.equal(await page.evaluate(() => deckAPI.getState().elapsed), 5.65);
     await page.locator("#replay").click();
@@ -58,10 +59,11 @@ function standaloneHtml() {
     assert.equal(await page.locator("#replay").isDisabled(), true);
     assert.match(await page.locator(".slide.active [aria-current=step]").textContent(), /^01Safety/);
     await page.keyboard.press("End");
-    assert.equal(await page.locator(".slide.active h2").innerText(), "A Space for Focused Practice");
+    assert.equal(await page.locator(".slide.active h2").innerText(), "Every Artwork Remembers");
+    assert.equal(await page.locator(`#slide-${slideCount - 1} h2`).textContent(), "A Space for Focused Practice");
     assert.equal(await page.locator("#next").isDisabled(), true);
     await page.goBack();
-    assert.equal(await page.locator("#slide-counter").textContent(), "02 / 07");
+    assert.equal(await page.locator("#slide-counter").textContent(), `02 / ${displayedCount}`);
     await page.keyboard.press("Home");
     assert.equal(await page.locator("#previous").isDisabled(), true);
     await page.keyboard.press("f");
@@ -83,10 +85,11 @@ function standaloneHtml() {
       }, i);
       const clipped = await page.locator(".slide.active").evaluate(slide => {
         const rail = slide.querySelector(".final-progress")?.getBoundingClientRect();
-        const body = slide.querySelector(".final-body")?.getBoundingClientRect();
+        const lastContent = slide.querySelector(".recording-time") ?? slide.querySelector(".final-body");
+        const body = lastContent?.getBoundingClientRect();
         return body && body.bottom > (rail?.top ?? slide.getBoundingClientRect().bottom);
       });
-      assert.ok(!clipped, `Slide ${i + 1} overlaps the progression row`);
+      assert.ok(!clipped, `Slide ${i + 1} content is clipped or overlaps the progression row`);
       const headingOverlap = await page.locator(".slide.active").evaluate(slide => {
         const heading = slide.querySelector(".final-heading")?.getBoundingClientRect();
         return heading && [...slide.querySelectorAll(".final-topic, .final-visual")].some(node => {
@@ -107,12 +110,13 @@ function standaloneHtml() {
 
     await page.evaluate(async () => {
       deckAPI.preparePrint();
-      const canvas = document.querySelector("#hero-motion");
-      const image = new Image(1280, 720);
-      image.src = canvas.toDataURL("image/png");
-      image.alt = canvas.getAttribute("aria-label");
-      await image.decode();
-      canvas.replaceWith(image);
+      for (const canvas of document.querySelectorAll(".slide canvas")) {
+        const image = new Image(canvas.width / 2, canvas.height / 2);
+        image.src = canvas.toDataURL("image/png");
+        image.alt = canvas.getAttribute("aria-label");
+        await image.decode();
+        canvas.replaceWith(image);
+      }
       document.querySelectorAll(".slide").forEach(slide => {
         slide.inert = false;
         slide.removeAttribute("aria-hidden");
@@ -133,6 +137,8 @@ function standaloneHtml() {
     assert.equal(await page.locator(".slide").count(), slideCount);
     await page.keyboard.press("ArrowRight");
     assert.equal(await page.locator(".slide.active h2").innerText(), "Getting Ready to Spray");
+    await page.keyboard.press("End");
+    assert.equal(await page.locator(".slide.active h2").innerText(), "Every Artwork Remembers");
     assert.deepEqual(errors, []);
     console.log(`Verified ${slideCount} slides, playback, keyboard and fullscreen controls, history, mobile layout, and offline navigation. Exported PDF and archive thumbnails.`);
   } finally {

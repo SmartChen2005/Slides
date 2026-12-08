@@ -223,3 +223,84 @@
 .final-environment .final-topic + .final-topic {
   margin-top: 0;
 }
+
+.final-recording .final-heading {
+  text-align: left;
+}
+
+.final-recording .final-heading > p,
+.recording-time strong {
+  color: var(--blue);
+}
+
+.final-recording h2 {
+  font-size: 62px;
+}
+
+.final-recording .final-body {
+  grid-template-columns: 578px minmax(0, 1fr);
+  gap: 44px;
+  align-items: center;
+  margin-top: 36px;
+}
+
+.final-recording .final-topic p,
+.recording-time {
+  font-size: 22px;
+  line-height: 1.35;
+}
+
+.recording-figure {
+  overflow: hidden;
+  border-radius: 16px;
+  background: #121318;
+}
+
+.recording-figure :is(canvas, img) {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.recording-figure figcaption {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 10px;
+  padding: 6px 14px 20px;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.recording-figure figcaption span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.recording-figure figcaption span::before {
+  width: 19px;
+  height: 2px;
+  border-radius: 3px;
+  background: var(--swatch);
+  content: "";
+}
+
+.recording-figure .recording-paint::before {
+  height: 5px;
+  background: linear-gradient(90deg, #4ba7ff, #a789ff, #f779b5);
+}
+
+.recording-nozzle {
+  --swatch: #c8cedb;
+}
+
+.recording-distance {
+  --swatch: #626a7b;
+}
+
+.recording-time {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}

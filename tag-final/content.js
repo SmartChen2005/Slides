@@ -65,6 +65,28 @@ const environment = {
   ],
 };
 
+const recording = {
+  name: "Every Artwork Remembers",
+  title: "Every Artwork Remembers",
+  theme: "dark final-slide final-recording",
+  html: `<header class="final-heading"><p>One more thing</p><h2>Every Artwork Remembers</h2></header>
+    <div class="final-body">
+      <div class="final-copy">
+        ${topic(["What is recorded", "When a player selects <strong>Record</strong> in Playground Studio, the system captures where and when paint lands, its color, and the spray nozzle’s position, angle, and distance from the wall. It also logs undo and clear actions so the session can be replayed in order."])}
+        ${topic(["How it is presented", "Selecting <strong>Finish</strong> turns the recording into a 3D installation players can walk around. <strong>Colored tubes</strong> represent paint paths, <strong>thin metal lines</strong> represent nozzle movement, and <strong>connecting rods</strong> show spray distance. Players can adjust how stroke speed affects tube thickness."])}
+      </div>
+      <figure class="recording-figure">
+        <canvas id="recording-diagram" width="1040" height="664" role="img" aria-label="Installation schematic showing colored paint tubes, thin metal nozzle paths, and rods connecting each spray position to its paint mark."></canvas>
+        <figcaption>
+          <span class="recording-paint">Paint path</span>
+          <span class="recording-nozzle">Nozzle movement</span>
+          <span class="recording-distance">Spray distance</span>
+        </figcaption>
+      </figure>
+    </div>
+    <p class="recording-time">Players can pull the <strong>TIME</strong> handle to spread the strokes out from earliest to latest, or select any part of the installation to replay the spray gesture that created it.</p>`,
+};
+
 function progression(currentStage) {
   return `<ol class="learning-progress final-progress" aria-label="Learning progression">${stages.map(({ name }, index) => `
     <li${index === currentStage ? ' aria-current="step"' : ""}><span>0${index + 1}</span>${name}${index < stages.length - 1 ? '<b aria-hidden="true">→</b>' : ""}</li>`).join("")}</ol>`;
@@ -105,12 +127,15 @@ window.GRAFFITI_DECK = [
       <h1 class="hero-title">TAG!</h1><p class="hero-subtitle"><strong>Final Presentation</strong><span>Learn the technique and art of graffiti in VR.</span></p>`,
   },
   ...[...stages, environment].map(section),
+  recording,
 ];
 
 window.GraffitiMotion = {
-  init() {},
+  init() {
+    window.drawRecordingDiagram(document.getElementById("recording-diagram"));
+  },
   render(index, time) {
     if (index === 0) window.GraffitiCover.render(time);
   },
-  staticTimes: [5.65, ...Array(stages.length + 1).fill(0)],
+  staticTimes: window.GRAFFITI_DECK.map((_, index) => index === 0 ? 5.65 : 0),
 };

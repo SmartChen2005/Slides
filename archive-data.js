@@ -48,8 +48,8 @@ window.SLIDE_ARCHIVE = [
     "date": null,
     "order": 0,
     "category": "RESEARCH",
-    "slideCount": 7,
-    "description": "Learn the technique and art of graffiti in VR. The final presentation covers safety, spray control, lettering, free creation, and environment design.",
+    "slideCount": 8,
+    "description": "Learn the technique and art of graffiti in VR. The final presentation covers safety, spray control, lettering, free creation, environment design, and 3D artwork recordings.",
     "thumbnails": [
       "./tag-final/thumbnails/01.webp",
       "./tag-final/thumbnails/02.webp",
