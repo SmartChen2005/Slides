@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5f7">
+  <meta name="description" content="The TAG! final presentation follows a beginner learning to spray graffiti in VR, from safety and spray control to lettering and free creation.">
+  <title>TAG! Final Presentation</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='white'/%3E%3C/svg%3E" type="image/svg+xml">
+  <link rel="stylesheet" href="../vr-graffiti/styles.css">
+  <link rel="stylesheet" href="../deck-transition.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="../vr-graffiti/cover.js" defer></script>
+  <script src="content.js" defer></script>
+  <script src="../vr-graffiti/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#slide-1">Skip to presentation</a>
+  <div class="presentation">
+    <main class="stage" aria-label="TAG! Final Presentation" data-slide-title-suffix="TAG! Final Presentation" style="view-transition-name: open-deck">
+      <div class="slide-canvas" id="slides"></div>
+    </main>
+    <footer class="site-footer">
+      <div class="deck-position"><a href="../" aria-label="Back to slide archive">Archive</a><button id="previous" aria-label="Previous slide">Prev</button><span id="slide-counter">01 / 07</span><button id="next" class="primary" aria-label="Next slide">Next</button><span id="slide-time"></span></div>
+      <div class="transport"><label for="animation-time" class="sr-only">Animation progress in seconds</label><input id="animation-time" type="range" min="0" max="8" step="0.01" value="0"><output id="animation-time-label" for="animation-time">0:00</output></div>
+      <div class="deck-controls">
+        <button id="replay" aria-label="Replay cover animation">Replay</button>
+        <button id="pause" aria-pressed="false">Pause</button>
+        <button id="fullscreen" class="icon-button" aria-label="Enter fullscreen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button>
+      </div>
+    </footer>
+    <div class="progress-track" aria-hidden="true"><div id="deck-progress"></div></div>
+  </div>
+  <div class="sr-only" id="announcement" role="status" aria-live="polite" aria-atomic="true"></div>
+  <noscript>Enable JavaScript to view the presentation, or open the <a href="TAG-Final-Presentation.pdf">PDF</a>.</noscript>
+</body>
+</html>

@@ -1,0 +1,132 @@
+/* Verify and export the TAG! final deck using the bundled Playwright runtime. */
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { pathToFileURL } = require("node:url");
+const { chromium } = require("playwright");
+
+const root = path.resolve(__dirname, "../tag-final");
+const thumbnails = path.join(root, "thumbnails");
+const artifacts = path.resolve(__dirname, "../artifacts/tag-final");
+const offline = path.join(artifacts, "TAG-Final-Presentation.html");
+const read = file => fs.readFileSync(path.join(root, file), "utf8");
+const source = pathToFileURL(path.join(root, "index.html")).href;
+const executablePath = process.env.BROWSER_EXECUTABLE ||
+  (process.platform === "win32" ? "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" : undefined);
+
+function standaloneHtml() {
+  const mime = { jpg: "jpeg", jpeg: "jpeg", png: "png", webp: "webp" };
+  return read("index.html")
+    .replace(/<link rel="stylesheet" href="([^"]+)">/g, (_, file) => `<style>${read(file)}</style>`)
+    .replace(/<script src="([^"]+)" defer><\/script>/g, (_, file) => {
+      const script = read(file).replace(/(["'])(assets\/[^"']+\.(jpe?g|png|webp))\1/g, (_, quote, asset, extension) => {
+        const data = fs.readFileSync(path.join(root, asset)).toString("base64");
+        return `${quote}data:image/${mime[extension]};base64,${data}${quote}`;
+      });
+      return `<script defer src="data:text/javascript;base64,${Buffer.from(script).toString("base64")}"></script>`;
+    })
+    .replace(/<a href="\.\.\/" aria-label="Back to slide archive">Archive<\/a>/, "")
+    .replace('<a href="TAG-Final-Presentation.pdf">PDF</a>', "PDF version");
+}
+
+(async () => {
+  fs.mkdirSync(thumbnails, { recursive: true });
+  fs.mkdirSync(artifacts, { recursive: true });
+  const browser = await chromium.launch({ executablePath, headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 850 }, reducedMotion: "reduce" });
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    page.on("requestfailed", request => errors.push(request.url()));
+    const { slideCount } = JSON.parse(read("deck.json"));
+    await page.goto(source);
+    assert.equal(await page.locator(".slide").count(), slideCount);
+    assert.equal(await page.title(), "TAG! Final Presentation");
+    assert.equal(await page.locator("#slide-counter").textContent(), "01 / 07");
+    assert.equal(await page.locator("#pause").textContent(), "Play");
+    assert.equal(await page.evaluate(() => deckAPI.getState().elapsed), 5.65);
+    await page.locator("#replay").click();
+    await page.waitForFunction(() => deckAPI.getState().elapsed > .1);
+    await page.locator("#pause").click();
+    assert.equal(await page.evaluate(() => deckAPI.getState().paused), true);
+    await page.locator("#animation-time").fill("4");
+    assert.equal(await page.evaluate(() => deckAPI.getState().elapsed), 4);
+
+    await page.locator("#next").click();
+    assert.equal(new URL(page.url()).hash, "#slide-2");
+    assert.equal(await page.locator("#replay").isDisabled(), true);
+    assert.match(await page.locator(".slide.active [aria-current=step]").textContent(), /^01Safety/);
+    await page.keyboard.press("End");
+    assert.equal(await page.locator(".slide.active h2").innerText(), "A Space for Focused Practice");
+    assert.equal(await page.locator("#next").isDisabled(), true);
+    await page.goBack();
+    assert.equal(await page.locator("#slide-counter").textContent(), "02 / 07");
+    await page.keyboard.press("Home");
+    assert.equal(await page.locator("#previous").isDisabled(), true);
+    await page.keyboard.press("f");
+    await page.waitForFunction(() => document.fullscreenElement);
+    await page.keyboard.press("f");
+    await page.waitForFunction(() => !document.fullscreenElement);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${source}#slide-6`);
+    assert.equal(await page.locator(".slide.active h2").innerText(), "Learning Through Free Creation");
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    assert.equal(await page.locator(".slide.active .final-reference a").getAttribute("href"), "https://www.papert.org/articles/SituatingConstructionism.html");
+
+    await page.setViewportSize({ width: 1280, height: 850 });
+    for (let i = 0; i < slideCount; i++) {
+      await page.evaluate(index => {
+        deckAPI.showSlide(index, { updateHash: false });
+        deckAPI.seek(GraffitiMotion.staticTimes[index]);
+        deckAPI.settleTransitions();
+      }, i);
+      const clipped = await page.locator(".slide.active").evaluate(slide => {
+        const rail = slide.querySelector(".final-progress")?.getBoundingClientRect();
+        const body = slide.querySelector(".final-body")?.getBoundingClientRect();
+        return body && body.bottom > (rail?.top ?? slide.getBoundingClientRect().bottom);
+      });
+      assert.ok(!clipped, `Slide ${i + 1} overlaps the progression row`);
+      const filename = String(i + 1).padStart(2, "0");
+      await page.locator(".stage").screenshot({ path: path.join(artifacts, `slide-${filename}.png`) });
+      if (i < 3) {
+        await page.locator(".stage").screenshot({
+          path: path.join(thumbnails, `${filename}.webp`), type: "webp", quality: 85,
+        });
+      }
+    }
+
+    await page.evaluate(async () => {
+      deckAPI.preparePrint();
+      const canvas = document.querySelector("#hero-motion");
+      const image = new Image(1280, 720);
+      image.src = canvas.toDataURL("image/png");
+      image.alt = canvas.getAttribute("aria-label");
+      await image.decode();
+      canvas.replaceWith(image);
+      document.querySelectorAll(".slide").forEach(slide => {
+        slide.inert = false;
+        slide.removeAttribute("aria-hidden");
+      });
+      document.title = "TAG! Final Presentation";
+    });
+    await page.pdf({
+      path: path.join(root, "TAG-Final-Presentation.pdf"),
+      printBackground: true, preferCSSPageSize: true, tagged: true, displayHeaderFooter: false,
+    });
+
+    fs.writeFileSync(offline, standaloneHtml());
+    await page.route("**/*", async route => {
+      if (route.request().url() === pathToFileURL(offline).href) await route.continue();
+      else await route.abort();
+    });
+    await page.goto(pathToFileURL(offline).href);
+    assert.equal(await page.locator(".slide").count(), slideCount);
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await page.locator(".slide.active h2").innerText(), "Getting Ready to Spray");
+    assert.deepEqual(errors, []);
+    console.log(`Verified ${slideCount} slides, playback, keyboard and fullscreen controls, history, mobile layout, and offline navigation. Exported PDF and archive thumbnails.`);
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

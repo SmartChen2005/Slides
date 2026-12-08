@@ -31,8 +31,8 @@ const server = http.createServer((request, response) => {
   });
   try {
     await page.goto(base, { waitUntil: "networkidle" });
-    assert.deepEqual(await page.locator(".sheet-heading h3").allTextContents(), ["Motor Skill Feedback", "TAG!", "Ensemble Mutual"]);
-    assert.deepEqual(await page.locator(".sheet-bottom time").allTextContents(), ["NOV 2026", "OCT 2026", "OCT 2026"]);
+    assert.deepEqual(await page.locator(".sheet-heading h3").allTextContents(), ["Motor Skill Feedback", "TAG!", "Ensemble Mutual", "TAG! Final Presentation"]);
+    assert.deepEqual(await page.locator(".sheet-bottom time").allTextContents(), ["NOV 2026", "OCT 2026", "OCT 2026", "DATE UNRECORDED"]);
     assert.equal(await page.locator(".year-label").first().textContent(), "2026");
     await page.screenshot({ path: path.join(out, "desktop.png"), fullPage: true });
     // The existing hover fan and opening flight must still run.
@@ -53,7 +53,7 @@ const server = http.createServer((request, response) => {
     assert.equal(new URL(page.url()).searchParams.get("category"), "tech");
     assert.deepEqual(await page.locator(".sheet-heading h3").allTextContents(), ["Ensemble Mutual"]);
     await page.goBack();
-    assert.equal(await page.locator(".deck").count(), 3);
+    assert.equal(await page.locator(".deck").count(), 4);
     await page.getByRole("button", { name: "Design", exact: true }).click();
     assert.equal(await page.locator(".empty-state").isVisible(), true);
     await page.getByRole("button", { name: "View all presentations" }).click();
@@ -98,6 +98,13 @@ const server = http.createServer((request, response) => {
     await page.locator('#slide-counter').click();
     assert.equal(await page.locator('#contents-dialog').isVisible(), true);
     await page.keyboard.press('Escape');
+    // The new TAG deck loads with its shared assets from the staged site.
+    await page.goto(base);
+    await page.locator('.stack-link[href="./tag-final/"]').click();
+    await page.waitForURL('**/tag-final/');
+    assert.equal(await page.locator('.slide').count(), 7);
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.locator('.slide.active h2').innerText(), 'Getting Ready to Spray');
     // Missing archive payload retains a usable recovery control.
     await page.route("**/archive-data.js", route => route.fulfill({ contentType: "text/javascript", body: "" }));
     await page.goto(base);

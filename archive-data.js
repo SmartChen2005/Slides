@@ -41,5 +41,19 @@ window.SLIDE_ARCHIVE = [
       "./ensemble-mutual/thumbnails/slide-2.webp",
       "./ensemble-mutual/thumbnails/slide-3.webp"
     ]
+  },
+  {
+    "title": "TAG! Final Presentation",
+    "path": "./tag-final/",
+    "date": null,
+    "order": 0,
+    "category": "RESEARCH",
+    "slideCount": 7,
+    "description": "Learn the Art of Graffiti in VR. The final presentation covers safety, spray control, lettering, free creation, and environment design.",
+    "thumbnails": [
+      "./tag-final/thumbnails/01.webp",
+      "./tag-final/thumbnails/02.webp",
+      "./tag-final/thumbnails/03.webp"
+    ]
   }
 ];

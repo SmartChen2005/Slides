@@ -4,17 +4,18 @@ const mainCount=deck.length;
 const slidesRoot=document.getElementById('slides');
 slidesRoot.innerHTML=deck.map((s,i)=>`<section class="slide ${s.theme||''}" id="slide-${i+1}" tabindex="-1" aria-label="${s.title}" ${i?'hidden inert aria-hidden="true"':''}>${s.html}</section>`).join('');
 const slides=[...slidesRoot.children],stage=document.querySelector('.stage');
+const deckTitle=document.title,slideTitleSuffix=stage.dataset.slideTitleSuffix||'TAG!';
 const previousButton=document.getElementById('previous'),nextButton=document.getElementById('next');
 const pauseButton=document.getElementById('pause');
 const scrubber=document.getElementById('animation-time'),transport=document.querySelector('.transport');
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
-const totalTime=deck.reduce((sum,s)=>sum+s.seconds,0);
+const totalTime=deck.reduce((sum,s)=>sum+(s.seconds??0),0);
 let currentSlide=-1,paused=motionPreference.matches,elapsed=0,lastFrame=0,raf=0,printing=false;
 const transitions=deck.map(()=>({opacity:0,velocity:0,y:9,yVelocity:0,target:0,yTarget:9}));
 const formatTime=seconds=>`${Math.floor(seconds/60)}:${String(Math.floor(seconds)%60).padStart(2,'0')}`;
 window.GraffitiMotion.init();
-window.GraffitiLearning.init();
-window.GraffitiLettering.init();
+window.GraffitiLearning?.init();
+window.GraffitiLettering?.init();
 function fitCanvas(){stage.style.setProperty('--deck-scale',stage.getBoundingClientRect().width/1280);}
 new ResizeObserver(fitCanvas).observe(stage);fitCanvas();
 function slideFromHash(){const m=location.hash.match(/^#slide-(\d+)$/);return m?Math.max(0,Math.min(deck.length-1,+m[1]-1)):0;}
@@ -65,9 +66,9 @@ function showSlide(index,{updateHash=true,moveFocus=false}={}){
   previousButton.disabled=index===0;nextButton.disabled=index===deck.length-1;
   nextButton.textContent='Next';
   nextButton.setAttribute('aria-label','Next slide');
-  document.getElementById('slide-counter').textContent=`${String(index+1).padStart(2,'0')} / ${mainCount}`;
-  document.getElementById('slide-time').textContent=formatTime(deck[index].seconds);
-  document.title=index===0?'TAG! | Learn the Art of Graffiti in VR':deck[index].name+' | TAG!';
+  document.getElementById('slide-counter').textContent=`${String(index+1).padStart(2,'0')} / ${String(mainCount).padStart(2,'0')}`;
+  document.getElementById('slide-time').textContent=deck[index].seconds==null?'':formatTime(deck[index].seconds);
+  document.title=index===0?deckTitle:deck[index].name+' | '+slideTitleSuffix;
   document.getElementById('announcement').textContent=`Slide ${index+1} of ${mainCount}. ${deck[index].title}`;
   document.querySelector('.skip-link').href=`#slide-${index+1}`;
   if(updateHash&&location.hash!==`#slide-${index+1}`)history.pushState(null,'',`#slide-${index+1}`);
