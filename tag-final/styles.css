@@ -90,13 +90,6 @@
   white-space: nowrap;
 }
 
-.final-reference {
-  margin-top: 14px;
-  color: var(--muted);
-  font-size: 16px;
-  line-height: 1.35;
-}
-
 .final-progress {
   grid-template-columns: repeat(5, 1fr);
 }

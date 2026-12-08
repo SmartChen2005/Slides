@@ -1,10 +1,5 @@
 "use strict";
 
-const constructionism = {
-  label: "Papert & Harel, Situating Constructionism (1991)",
-  url: "https://www.papert.org/articles/SituatingConstructionism.html",
-};
-
 const stages = [
   {
     name: "Safety",
@@ -56,7 +51,6 @@ const stages = [
       ["Paint and save", "Players choose what to paint, pick colors, and switch between round and fan caps. They use a tag guide or paint freehand, then frame and save the piece as a PNG."],
       ["Constructionism", "Players refine their skills by making a piece of graffiti that matters to them."],
     ],
-    source: constructionism,
   },
 ];
 
@@ -86,14 +80,11 @@ function topic([heading, text]) {
   return `<div class="final-topic"><h3>${heading}</h3><p>${text}</p></div>`;
 }
 
-function section({ name, title, layout, theme = "", visuals, topics, source }, index) {
+function section({ name, title, layout, theme = "", visuals, topics }, index) {
   const paired = visuals.length === 2;
-  const reference = source
-    ? `<p class="final-reference"><a href="${source.url}" target="_blank" rel="noopener noreferrer">${source.label}</a></p>`
-    : "";
   const body = paired
     ? visuals.map((item, i) => `<div class="final-pair">${visual(item)}${topic(topics[i])}</div>`).join("")
-    : `${visual(visuals[0])}<div class="final-copy">${topics.map(topic).join("")}${reference}</div>`;
+    : `${visual(visuals[0])}<div class="final-copy">${topics.map(topic).join("")}</div>`;
   return {
     name,
     title,

@@ -73,7 +73,6 @@ function standaloneHtml() {
     await page.goto(`${source}#slide-6`);
     assert.equal(await page.locator(".slide.active h2").innerText(), "Learning Through Free Creation");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-    assert.equal(await page.locator(".slide.active .final-reference a").getAttribute("href"), "https://www.papert.org/articles/SituatingConstructionism.html");
 
     await page.setViewportSize({ width: 1280, height: 850 });
     for (let i = 0; i < slideCount; i++) {
