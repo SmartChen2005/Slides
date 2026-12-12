@@ -98,11 +98,12 @@ function standaloneHtml() {
     await page.waitForFunction(() => !document.fullscreenElement);
 
     const slideLabels = await page.locator(".slide").evaluateAll(slides => slides.map(slide => slide.getAttribute("aria-label")));
-    assert.deepEqual(slideLabels.slice(1, 8), [
+    assert.deepEqual(slideLabels.slice(1, 9), [
       "Why Learn Graffiti in VR?", "The problem and the opportunity", "Structured, repeatable practice with feedback",
-      "Existing Solutions & The Gap", "From Simulation to Skill Learning", "TAG! Demo Video", "Getting Ready to Spray",
+      "Existing Solutions & The Gap", "From Simulation to Skill Learning", "TAG! Demo Video",
+      "A Space for Focused Practice", "Getting Ready to Spray",
     ]);
-    assert.deepEqual(slideLabels.slice(8, 14), [
+    assert.deepEqual(slideLabels.slice(9, 15), [
       "Practicing Stroke Techniques", "Learning Spray Control", "Connecting Body Movement to Line Control",
       "Learning Lettering Styles", "From Individual Strokes to a Tag", "Learning Through Free Creation",
     ]);
@@ -116,26 +117,26 @@ function standaloneHtml() {
     const currentStages = ["Safety", "Lines", "Lines", "Shapes", "Lettering", "Lettering", "Playground"];
     assert.equal(await rails.count(), currentStages.length);
     for (const [index, currentStage] of currentStages.entries()) {
-      const rail = page.locator(`#slide-${8 + index} .final-progress`);
+      const rail = page.locator(`#slide-${9 + index} .final-progress`);
       assert.deepEqual(await rail.locator("li").allTextContents(), [
         "01Safety→", "02Lines→", "03Shapes→", "04Lettering→", "05Playground",
       ]);
       assert.match(await rail.locator('[aria-current="step"]').textContent(), new RegExp(`^0[1-5]${currentStage}→?$`));
     }
-    await page.goto(`${source}#slide-9`);
+    await page.goto(`${source}#slide-10`);
     assert.equal(await page.evaluate(() => deckAPI.getState().elapsed), 18);
     await page.locator("#replay").click();
     await page.waitForFunction(() => {
       const { elapsed, paused } = deckAPI.getState();
       return elapsed > .1 && elapsed < 18 && !paused;
     });
-    await page.goto(`${source}#slide-12`);
+    await page.goto(`${source}#slide-13`);
     await page.getByRole("button", { name: "Select letter B", exact: true }).click();
     await page.keyboard.press("ArrowRight");
     assert.equal(await page.locator(".slide.active #selected-letter").innerText(), "Letter C");
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(`${source}#slide-14`);
+    await page.goto(`${source}#slide-15`);
     assert.equal(await page.locator(".slide.active h2").innerText(), "Learning Through Free Creation");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
 
