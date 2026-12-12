@@ -102,11 +102,11 @@ const server = http.createServer((request, response) => {
     await page.goto(base);
     await page.locator('.stack-link[href="./tag-final/"]').click();
     await page.waitForURL('**/tag-final/');
-    assert.equal(await page.locator('.slide').count(), 23);
+    assert.equal(await page.locator('.slide').count(), 22);
     const videoEmbed = "https://www.youtube-nocookie.com/embed/5jVf7gn8JEk";
     await page.route(videoEmbed, route => route.fulfill({ contentType: "text/html", body: "<title>Demo player</title>" }));
     assert.equal(await page.locator(".final-video iframe").count(), 0);
-    for (const slide of ["slide-2", "slide-21"]) {
+    for (const slide of ["slide-7", "slide-20"]) {
       await page.evaluate(id => { window.location.hash = id; }, slide);
       const player = page.locator(`#${slide}.active iframe[title='TAG! demo video']`);
       await player.waitFor({ state: "attached" });

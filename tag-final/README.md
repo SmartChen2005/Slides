@@ -1,6 +1,6 @@
 # TAG! Full Project Presentation
 
-Open `index.html` or the deck at `/tag-final/`. The 23-slide deck uses the TAG! concept deck's 16:9 styles, animated cover, keyboard navigation and playback controller.
+Open `index.html` or the deck at `/tag-final/`. The 22-slide deck uses the TAG! concept deck's 16:9 styles, animated cover, keyboard navigation and playback controller.
 
 - Use the arrow keys or Page Up and Page Down to navigate. Home and End jump to the first and last slide.
 - The cover animation loops on its own. Use Replay or Space to control the cover and stroke demonstration. F toggles fullscreen.

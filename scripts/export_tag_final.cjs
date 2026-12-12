@@ -70,9 +70,9 @@ function standaloneHtml() {
     await page.locator("#next").click();
     assert.equal(new URL(page.url()).hash, "#slide-2");
     assert.equal(await page.locator("#replay").isDisabled(), true);
-    assert.equal(await page.locator(".slide.active.final-video").count(), 1);
-    await page.locator("#next").click();
     assert.equal(await page.locator(".slide.active h2").innerText(), "Why Learn Graffiti in VR?");
+    await page.locator("#next").click();
+    assert.equal(await page.locator(".slide.active h2").innerText(), "The problem");
     await page.keyboard.press("End");
     assert.equal(await page.locator(".slide.active h2").innerText(), "Every Artwork Remembers");
     const evaluationSlides = page.locator(".final-evaluation");
@@ -98,16 +98,30 @@ function standaloneHtml() {
     await page.waitForFunction(() => !document.fullscreenElement);
 
     const slideLabels = await page.locator(".slide").evaluateAll(slides => slides.map(slide => slide.getAttribute("aria-label")));
-    assert.deepEqual(slideLabels.slice(2, 8), [
+    assert.deepEqual(slideLabels.slice(1, 8), [
       "Why Learn Graffiti in VR?", "The problem and the opportunity", "Structured, repeatable practice with feedback",
-      "Existing Solutions & The Gap", "From Simulation to Skill Learning", "Getting Ready to Spray",
+      "Existing Solutions & The Gap", "From Simulation to Skill Learning", "TAG! Demo Video", "Getting Ready to Spray",
     ]);
-    assert.deepEqual(slideLabels.slice(8, 15), [
+    assert.deepEqual(slideLabels.slice(8, 14), [
       "Practicing Stroke Techniques", "Learning Spray Control", "Connecting Body Movement to Line Control",
-      "Learning Lettering Styles", "From Individual Strokes to a Tag", "Creative Expression", "Learning Through Free Creation",
+      "Learning Lettering Styles", "From Individual Strokes to a Tag", "Learning Through Free Creation",
     ]);
+    assert.ok(!slideLabels.includes("Creative Expression"));
     assert.deepEqual(slideLabels.slice(-3), ["TAG! Demo Video", "Every Artwork Remembers", "Every Artwork Remembers"]);
     assert.equal(await page.locator(".memory-slide + .final-recording").count(), 1);
+    assert.deepEqual(await page.locator(".memory-kicker, .final-recording .final-heading > p").allTextContents(), [
+      "One More Thing —", "One More Thing —",
+    ]);
+    const rails = page.locator(".learning-progress");
+    const currentStages = ["Safety", "Lines", "Lines", "Shapes", "Lettering", "Lettering", "Playground"];
+    assert.equal(await rails.count(), currentStages.length);
+    for (const [index, currentStage] of currentStages.entries()) {
+      const rail = page.locator(`#slide-${8 + index} .final-progress`);
+      assert.deepEqual(await rail.locator("li").allTextContents(), [
+        "01Safety→", "02Lines→", "03Shapes→", "04Lettering→", "05Playground",
+      ]);
+      assert.match(await rail.locator('[aria-current="step"]').textContent(), new RegExp(`^0[1-5]${currentStage}→?$`));
+    }
     await page.goto(`${source}#slide-9`);
     assert.equal(await page.evaluate(() => deckAPI.getState().elapsed), 18);
     await page.locator("#replay").click();
@@ -121,7 +135,7 @@ function standaloneHtml() {
     assert.equal(await page.locator(".slide.active #selected-letter").innerText(), "Letter C");
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(`${source}#slide-15`);
+    await page.goto(`${source}#slide-14`);
     assert.equal(await page.locator(".slide.active h2").innerText(), "Learning Through Free Creation");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
 
@@ -188,17 +202,18 @@ function standaloneHtml() {
     await page.goto(pathToFileURL(offline).href);
     assert.equal(await page.locator(".slide").count(), slideCount);
     await page.keyboard.press("ArrowRight");
-    assert.equal(await page.locator(".slide.active.final-video a").getAttribute("href"), "https://youtu.be/5jVf7gn8JEk");
-    await page.keyboard.press("ArrowRight");
     assert.equal(await page.locator(".slide.active h2").innerText(), "Why Learn Graffiti in VR?");
-    const importedImages = page.locator(".barriers-gallery img, .solutions-grid img, .alphabet-reference img, .wall-materials img, .memory-artwork img");
-    assert.equal(await importedImages.count(), 10);
+    await page.goto(`${pathToFileURL(offline).href}#slide-6`);
+    assert.equal(await page.locator(".slide.active h2").innerText(), "From Simulation to Skill Learning");
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await page.locator(".slide.active.final-video a").getAttribute("href"), "https://youtu.be/5jVf7gn8JEk");
+    const importedImages = page.locator(".barriers-gallery img, .solutions-grid img, .alphabet-reference img, .memory-artwork img");
+    assert.equal(await importedImages.count(), 7);
     assert.ok(await importedImages.evaluateAll(images => images.every(image =>
       image.src.startsWith("data:image/") && image.complete && image.naturalWidth > 0
     )));
-    const importedSvgImages = page.locator(".letter-enlargement image, .wall-tag image");
-    assert.equal(await importedSvgImages.count(), 4);
-    assert.ok(await importedSvgImages.evaluateAll(images => images.every(image => image.getAttribute("href").startsWith("data:image/"))));
+    const alphabetDetail = page.locator(".letter-enlargement image");
+    assert.match(await alphabetDetail.getAttribute("href"), /^data:image\//);
     await page.keyboard.press("End");
     assert.equal(await page.locator(".slide.active h2").innerText(), "Every Artwork Remembers");
     await page.keyboard.press("ArrowLeft");

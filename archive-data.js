@@ -48,7 +48,7 @@ window.SLIDE_ARCHIVE = [
     "date": null,
     "order": 0,
     "category": "RESEARCH",
-    "slideCount": 23,
+    "slideCount": 22,
     "description": "Learn the technique and art of graffiti in VR. The presentation covers project motivation and background research, lesson design and implementation, a demo, user evaluation, and 3D artwork recordings.",
     "thumbnails": [
       "./tag-final/thumbnails/01.webp",

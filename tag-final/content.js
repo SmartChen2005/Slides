@@ -2,11 +2,12 @@
 
 const conceptDeck = window.GRAFFITI_DECK;
 
-function conceptSlide(page) {
+function conceptSlide(page, stageName) {
   const { seconds, ...slide } = conceptDeck[page - 1];
+  const html = slide.html.replace(/\b(src|href)="assets\//g, '$1="../vr-graffiti/assets/');
   return {
     ...slide,
-    html: slide.html.replace(/\b(src|href)="assets\//g, '$1="../vr-graffiti/assets/'),
+    html: stageName ? html.replace(/<ol class="learning-progress"[^>]*>.*?<\/ol>/s, progression(stageName)) : html,
   };
 }
 
@@ -198,7 +199,7 @@ const recording = {
   name: "Every Artwork Remembers",
   title: "Every Artwork Remembers",
   theme: "dark final-slide final-recording",
-  html: `<header class="final-heading"><p>One more thing</p><h2>Every Artwork Remembers</h2></header>
+  html: `<header class="final-heading"><p>One More Thing —</p><h2>Every Artwork Remembers</h2></header>
     <div class="final-body">
       <div class="final-copy">
         ${topic(["What is recorded", "When a player selects <strong>Record</strong> in Playground Studio, the system captures where and when paint lands, its color, and the spray nozzle’s position, angle, and distance from the wall. It also logs undo and clear actions so the session can be replayed in order."])}
@@ -211,7 +212,7 @@ const recording = {
 
 function progression(currentStage) {
   return `<ol class="learning-progress final-progress" aria-label="Learning progression">${stages.map(({ name }, index) => `
-    <li${index === currentStage ? ' aria-current="step"' : ""}><span>0${index + 1}</span>${name}${index < stages.length - 1 ? '<b aria-hidden="true">→</b>' : ""}</li>`).join("")}</ol>`;
+    <li${name === currentStage ? ' aria-current="step"' : ""}><span>0${index + 1}</span>${name}${index < stages.length - 1 ? '<b aria-hidden="true">→</b>' : ""}</li>`).join("")}</ol>`;
 }
 
 function visual({ label, src, alt }) {
@@ -241,7 +242,7 @@ function section({ name, title, layout, theme = "", visuals, topics }, index) {
     theme: `final-slide final-${layout} ${theme}`,
     html: `<header class="final-heading"><p>${name}</p><h2>${title}</h2></header>
       <div class="final-body${paired ? " final-paired" : ""}">${body}</div>
-      ${index < stages.length ? progression(index) : ""}`,
+      ${index < stages.length ? progression(name) : ""}`,
   };
 }
 
@@ -259,15 +260,14 @@ window.GRAFFITI_DECK = [
     html: `<figure class="cover-visual"><canvas id="hero-motion" width="2560" height="1440" role="img" aria-label="A spray can moves across the wall and deposits blue paint."></canvas></figure>
       <h1 class="hero-title">TAG!</h1><p class="hero-subtitle"><strong>Full Project Presentation</strong><span>Learn the technique and art of graffiti in VR.</span></p>`,
   },
+  ...[2, 3, 4, 5, 6].map(page => conceptSlide(page)),
   video,
-  ...[2, 3, 4, 5, 6].map(conceptSlide),
   safety,
-  conceptSlide(8),
+  conceptSlide(8, "Lines"),
   lines,
   shapes,
-  conceptSlide(9),
+  conceptSlide(9, "Lettering"),
   lettering,
-  conceptSlide(10),
   playground,
   gallery,
   ...evaluation,
