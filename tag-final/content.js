@@ -1,5 +1,15 @@
 "use strict";
 
+const conceptDeck = window.GRAFFITI_DECK;
+
+function conceptSlide(page) {
+  const { seconds, ...slide } = conceptDeck[page - 1];
+  return {
+    ...slide,
+    html: slide.html.replace(/\b(src|href)="assets\//g, '$1="../vr-graffiti/assets/'),
+  };
+}
+
 const stages = [
   {
     name: "Safety",
@@ -235,20 +245,34 @@ function section({ name, title, layout, theme = "", visuals, topics }, index) {
   };
 }
 
+const [safety, lines, shapes, lettering, playground, gallery] = [...stages, environment].map(section);
+
 window.GRAFFITI_DECK = [
   {
     name: "TAG!",
-    title: "TAG! Final Presentation",
+    title: "TAG! Full Project Presentation",
     theme: "dark cover-slide final-cover",
     duration: 8,
     loop: true,
+    render: GraffitiCover.render,
+    staticTime: 5.65,
     html: `<figure class="cover-visual"><canvas id="hero-motion" width="2560" height="1440" role="img" aria-label="A spray can moves across the wall and deposits blue paint."></canvas></figure>
-      <h1 class="hero-title">TAG!</h1><p class="hero-subtitle"><strong>Final Presentation</strong><span>Learn the technique and art of graffiti in VR.</span></p>`,
+      <h1 class="hero-title">TAG!</h1><p class="hero-subtitle"><strong>Full Project Presentation</strong><span>Learn the technique and art of graffiti in VR.</span></p>`,
   },
   video,
-  ...[...stages, environment].map(section),
+  ...[2, 3, 4, 5, 6].map(conceptSlide),
+  safety,
+  conceptSlide(8),
+  lines,
+  shapes,
+  conceptSlide(9),
+  lettering,
+  conceptSlide(10),
+  playground,
+  gallery,
   ...evaluation,
   video,
+  conceptSlide(12),
   recording,
 ];
 
@@ -265,7 +289,7 @@ window.GraffitiMotion = {
     });
   },
   render(index, time) {
-    if (index === 0) window.GraffitiCover.render(time);
+    window.GRAFFITI_DECK[index].render?.(time);
   },
-  staticTimes: window.GRAFFITI_DECK.map((_, index) => index === 0 ? 5.65 : 0),
+  staticTimes: window.GRAFFITI_DECK.map(slide => slide.staticTime ?? 0),
 };

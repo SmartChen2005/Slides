@@ -20,7 +20,7 @@ function standaloneHtml() {
     .replace(/<link rel="stylesheet" href="([^"]+)">/g, (_, file) => `<style>${read(file)}</style>`)
     .replace(/<script src="([^"]+)" defer><\/script>/g, (_, file) => {
       const script = read(file).replace(/(["'])(assets\/[^"']+\.(jpe?g|png|webp))\1/g, (_, quote, asset, extension) => {
-        const data = fs.readFileSync(path.join(root, asset)).toString("base64");
+        const data = fs.readFileSync(path.join(root, path.dirname(file), asset)).toString("base64");
         return `${quote}data:image/${mime[extension]};base64,${data}${quote}`;
       });
       return `<script defer src="data:text/javascript;base64,${Buffer.from(script).toString("base64")}"></script>`;
@@ -38,11 +38,12 @@ function standaloneHtml() {
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     page.on("requestfailed", request => errors.push(request.url()));
-    const { slideCount } = JSON.parse(read("deck.json"));
+    const { title, slideCount } = JSON.parse(read("deck.json"));
     const displayedCount = String(slideCount).padStart(2, "0");
     await page.goto(source);
     assert.equal(await page.locator(".slide").count(), slideCount);
-    assert.equal(await page.title(), "TAG! Final Presentation");
+    assert.equal(await page.title(), title);
+    assert.equal(await page.locator(".hero-subtitle strong").textContent(), "Full Project Presentation");
     assert.equal(await page.locator(".hero-subtitle span").textContent(), "Learn the technique and art of graffiti in VR.");
     assert.equal(await page.locator("#slide-counter").textContent(), `01 / ${displayedCount}`);
     assert.equal(await page.locator(".transport, #animation-time").count(), 0);
@@ -71,7 +72,7 @@ function standaloneHtml() {
     assert.equal(await page.locator("#replay").isDisabled(), true);
     assert.equal(await page.locator(".slide.active.final-video").count(), 1);
     await page.locator("#next").click();
-    assert.match(await page.locator(".slide.active [aria-current=step]").textContent(), /^01Safety/);
+    assert.equal(await page.locator(".slide.active h2").innerText(), "Why Learn Graffiti in VR?");
     await page.keyboard.press("End");
     assert.equal(await page.locator(".slide.active h2").innerText(), "Every Artwork Remembers");
     const evaluationSlides = page.locator(".final-evaluation");
@@ -96,12 +97,36 @@ function standaloneHtml() {
     await page.keyboard.press("f");
     await page.waitForFunction(() => !document.fullscreenElement);
 
+    const slideLabels = await page.locator(".slide").evaluateAll(slides => slides.map(slide => slide.getAttribute("aria-label")));
+    assert.deepEqual(slideLabels.slice(2, 8), [
+      "Why Learn Graffiti in VR?", "The problem and the opportunity", "Structured, repeatable practice with feedback",
+      "Existing Solutions & The Gap", "From Simulation to Skill Learning", "Getting Ready to Spray",
+    ]);
+    assert.deepEqual(slideLabels.slice(8, 15), [
+      "Practicing Stroke Techniques", "Learning Spray Control", "Connecting Body Movement to Line Control",
+      "Learning Lettering Styles", "From Individual Strokes to a Tag", "Creative Expression", "Learning Through Free Creation",
+    ]);
+    assert.deepEqual(slideLabels.slice(-3), ["TAG! Demo Video", "Every Artwork Remembers", "Every Artwork Remembers"]);
+    assert.equal(await page.locator(".memory-slide + .final-recording").count(), 1);
+    await page.goto(`${source}#slide-9`);
+    assert.equal(await page.evaluate(() => deckAPI.getState().elapsed), 18);
+    await page.locator("#replay").click();
+    await page.waitForFunction(() => {
+      const { elapsed, paused } = deckAPI.getState();
+      return elapsed > .1 && elapsed < 18 && !paused;
+    });
+    await page.goto(`${source}#slide-12`);
+    await page.getByRole("button", { name: "Select letter B", exact: true }).click();
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await page.locator(".slide.active #selected-letter").innerText(), "Letter C");
+
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(`${source}#slide-7`);
+    await page.goto(`${source}#slide-15`);
     assert.equal(await page.locator(".slide.active h2").innerText(), "Learning Through Free Creation");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
 
     await page.setViewportSize({ width: 1280, height: 850 });
+    await page.reload();
     for (let i = 0; i < slideCount; i++) {
       await page.evaluate(index => {
         deckAPI.showSlide(index, { updateHash: false });
@@ -133,12 +158,14 @@ function standaloneHtml() {
       }
     }
 
-    await page.evaluate(async () => {
+    await page.evaluate(async title => {
       deckAPI.preparePrint();
       for (const canvas of document.querySelectorAll(".slide canvas")) {
         const image = new Image(canvas.width / 2, canvas.height / 2);
         image.src = canvas.toDataURL("image/png");
         image.alt = canvas.getAttribute("aria-label");
+        image.className = canvas.className;
+        image.style.cssText = canvas.style.cssText;
         await image.decode();
         canvas.replaceWith(image);
       }
@@ -146,8 +173,8 @@ function standaloneHtml() {
         slide.inert = false;
         slide.removeAttribute("aria-hidden");
       });
-      document.title = "TAG! Final Presentation";
-    });
+      document.title = title;
+    }, title);
     await page.pdf({
       path: path.join(root, "TAG-Final-Presentation.pdf"),
       printBackground: true, preferCSSPageSize: true, tagged: true, displayHeaderFooter: false,
@@ -163,9 +190,19 @@ function standaloneHtml() {
     await page.keyboard.press("ArrowRight");
     assert.equal(await page.locator(".slide.active.final-video a").getAttribute("href"), "https://youtu.be/5jVf7gn8JEk");
     await page.keyboard.press("ArrowRight");
-    assert.equal(await page.locator(".slide.active h2").innerText(), "Getting Ready to Spray");
+    assert.equal(await page.locator(".slide.active h2").innerText(), "Why Learn Graffiti in VR?");
+    const importedImages = page.locator(".barriers-gallery img, .solutions-grid img, .alphabet-reference img, .wall-materials img, .memory-artwork img");
+    assert.equal(await importedImages.count(), 10);
+    assert.ok(await importedImages.evaluateAll(images => images.every(image =>
+      image.src.startsWith("data:image/") && image.complete && image.naturalWidth > 0
+    )));
+    const importedSvgImages = page.locator(".letter-enlargement image, .wall-tag image");
+    assert.equal(await importedSvgImages.count(), 4);
+    assert.ok(await importedSvgImages.evaluateAll(images => images.every(image => image.getAttribute("href").startsWith("data:image/"))));
     await page.keyboard.press("End");
     assert.equal(await page.locator(".slide.active h2").innerText(), "Every Artwork Remembers");
+    await page.keyboard.press("ArrowLeft");
+    assert.equal(await page.locator(".slide.active.memory-slide").count(), 1);
     await page.keyboard.press("ArrowLeft");
     const videoFrame = page.locator(".slide.active .final-video-frame");
     assert.equal(await videoFrame.getByRole("link", { name: "Watch the TAG! demo on YouTube" })

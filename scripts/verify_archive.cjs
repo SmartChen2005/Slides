@@ -31,7 +31,7 @@ const server = http.createServer((request, response) => {
   });
   try {
     await page.goto(base, { waitUntil: "networkidle" });
-    assert.deepEqual(await page.locator(".sheet-heading h3").allTextContents(), ["Motor Skill Feedback", "TAG!", "Ensemble Mutual", "TAG! Final Presentation"]);
+    assert.deepEqual(await page.locator(".sheet-heading h3").allTextContents(), ["Motor Skill Feedback", "TAG!", "Ensemble Mutual", "TAG! Full Project Presentation"]);
     assert.deepEqual(await page.locator(".sheet-bottom time").allTextContents(), ["NOV 2026", "OCT 2026", "OCT 2026", "DATE UNRECORDED"]);
     assert.equal(await page.locator(".year-label").first().textContent(), "2026");
     await page.screenshot({ path: path.join(out, "desktop.png"), fullPage: true });
@@ -102,11 +102,11 @@ const server = http.createServer((request, response) => {
     await page.goto(base);
     await page.locator('.stack-link[href="./tag-final/"]').click();
     await page.waitForURL('**/tag-final/');
-    assert.equal(await page.locator('.slide').count(), 14);
+    assert.equal(await page.locator('.slide').count(), 23);
     const videoEmbed = "https://www.youtube-nocookie.com/embed/5jVf7gn8JEk";
     await page.route(videoEmbed, route => route.fulfill({ contentType: "text/html", body: "<title>Demo player</title>" }));
     assert.equal(await page.locator(".final-video iframe").count(), 0);
-    for (const slide of ["slide-2", "slide-13"]) {
+    for (const slide of ["slide-2", "slide-21"]) {
       await page.evaluate(id => { window.location.hash = id; }, slide);
       const player = page.locator(`#${slide}.active iframe[title='TAG! demo video']`);
       await player.waitFor({ state: "attached" });
@@ -116,7 +116,9 @@ const server = http.createServer((request, response) => {
       await player.waitFor({ state: "detached" });
       assert.equal(await page.locator(".final-video iframe").count(), 0);
     }
-    assert.equal(await page.locator('.slide.active h2').innerText(), 'Every Artwork Remembers');
+    assert.equal(await page.locator('.slide.active.memory-slide').count(), 1);
+    await page.locator("#next").click();
+    assert.equal(await page.locator('.slide.active.final-recording h2').innerText(), 'Every Artwork Remembers');
     await page.unroute(videoEmbed);
     // Missing archive payload retains a usable recovery control.
     await page.route("**/archive-data.js", route => route.fulfill({ contentType: "text/javascript", body: "" }));

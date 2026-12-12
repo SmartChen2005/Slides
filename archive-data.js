@@ -43,13 +43,13 @@ window.SLIDE_ARCHIVE = [
     ]
   },
   {
-    "title": "TAG! Final Presentation",
+    "title": "TAG! Full Project Presentation",
     "path": "./tag-final/",
     "date": null,
     "order": 0,
     "category": "RESEARCH",
-    "slideCount": 14,
-    "description": "Learn the technique and art of graffiti in VR. The final presentation covers safety, spray control, lettering, free creation, environment design, user evaluation, and 3D artwork recordings.",
+    "slideCount": 23,
+    "description": "Learn the technique and art of graffiti in VR. The presentation covers project motivation and background research, lesson design and implementation, a demo, user evaluation, and 3D artwork recordings.",
     "thumbnails": [
       "./tag-final/thumbnails/01.webp",
       "./tag-final/thumbnails/02.webp",
